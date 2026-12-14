@@ -7,20 +7,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
     body { font-family: Arial, sans-serif; background: #121212; color: #fff; text-align: center; padding: 14px; margin: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 400px; margin: 0 auto 10px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 400px; margin: 0 auto 12px; }
     .topbar h2 { margin: 0; font-size: 20px; }
     .btn-admin { background: #263238; color: #b0bec5; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #37474f; }
     video { width: 100%; max-width: 380px; border-radius: 14px; border: 3px solid #333; background: #000; transform: scaleX(-1); }
-    #gpsInfo { font-size: 12px; color: #90caf9; margin-top: 6px; }
-    .selectores { display: flex; gap: 8px; max-width: 380px; margin: 10px auto 0; }
-    .selectores select { flex: 1; padding: 8px; border-radius: 8px; background: #1e293b; color: #fff; border: 1px solid #334155; font-size: 13px; }
-    #detectado { font-size: 20px; font-weight: bold; margin: 12px 0; color: #ffd54f; min-height: 28px; }
+    #gpsInfo { font-size: 12px; color: #90caf9; margin-top: 8px; }
+    #detectado { font-size: 22px; font-weight: bold; margin: 16px 0; color: #ffd54f; min-height: 28px; }
     .botones { display: flex; gap: 15px; justify-content: center; max-width: 380px; margin: 0 auto; }
     button { flex: 1; padding: 18px; font-size: 18px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; }
     .entrada { background: #2e7d32; }
     .salida { background: #c62828; }
     button:disabled { opacity: 0.25; cursor: not-allowed; }
-    #estado { margin-top: 16px; font-size: 17px; font-weight: bold; min-height: 28px; padding: 10px; border-radius: 8px; max-width: 380px; margin-left: auto; margin-right: auto; }
+    #estado { margin-top: 18px; font-size: 17px; font-weight: bold; min-height: 28px; padding: 10px; border-radius: 8px; max-width: 380px; margin-left: auto; margin-right: auto; }
     .alerta-tarde { background: #b71c1c; color: #fff; border: 2px solid #ff8a80; }
   </style>
 </head>
@@ -33,11 +31,6 @@
   <video id="camara" autoplay muted playsinline></video>
   <canvas id="canvas" style="display:none;"></canvas>
   <div id="gpsInfo">📍 Obteniendo ubicación GPS...</div>
-
-  <div class="selectores">
-    <select id="selActividad"><option value="Sin actividad">Actividad (General)</option></select>
-    <select id="selProyecto"><option value="Sin proyecto">Proyecto (General)</option></select>
-  </div>
 
   <div id="detectado">Cargando modelos de IA...</div>
 
@@ -89,18 +82,11 @@
         await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
         await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
 
-        detectadoDiv.innerText = "Descargando rostros y configuración...";
+        detectadoDiv.innerText = "Descargando rostros...";
         const resp = await fetch(API_URL);
         const data = await resp.json();
         const rostrosBase = data.empleados || [];
         configHorario = data.config || null;
-
-        if (configHorario) {
-          const selA = document.getElementById("selActividad");
-          (configHorario.actividades || []).forEach(a => selA.innerHTML += `<option value="${a.nombre}">${a.nombre}</option>`);
-          const selP = document.getElementById("selProyecto");
-          (configHorario.proyectos || []).forEach(p => selP.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`);
-        }
 
         if (rostrosBase.length === 0) {
           detectadoDiv.style.color = "#ff5252";
@@ -208,9 +194,7 @@
             empleado: nombreConfirmado,
             movimiento: movimiento,
             foto: foto,
-            ubicacion: ubicacionActual,
-            actividad: document.getElementById("selActividad").value,
-            proyecto: document.getElementById("selProyecto").value
+            ubicacion: ubicacionActual
           })
         });
 
