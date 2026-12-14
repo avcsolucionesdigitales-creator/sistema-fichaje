@@ -63,7 +63,6 @@
     .alta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
     .cam-box { background: #0f172a; border-radius: 10px; padding: 14px; text-align: center; color: #fff; }
     .cam-box video, .cam-box img { width: 100%; max-width: 260px; border-radius: 8px; }
-    /* Drawer lateral estilo imagen 3 */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 999; display: none; justify-content: flex-end; }
     .drawer-panel { width: 100%; max-width: 400px; background: #fff; height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
     .drawer-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
@@ -72,6 +71,7 @@
     .color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
     .color-dot.selected { border-color: #111827; transform: scale(1.1); }
     .dot-inline { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+    .regla-mail-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -229,7 +229,7 @@
           <div class="row-form">
             <label style="width:auto;">Empleado:</label>
             <select id="filtroEmpInf" onchange="renderInformes()"><option value="TODOS">Todos</option></select>
-            <label style="width:auto;">Mes:</label>
+            <label style="width:auto;">Mes (Hoja mensual):</label>
             <input type="month" id="filtroMesInf" onchange="renderInformes()">
           </div>
 
@@ -241,7 +241,7 @@
             </div>
             <div class="charts-grid"><div><canvas id="chartHorasEmp"></canvas></div></div>
             <table>
-              <thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Neto</th><th>Actividad / Proyecto (Asignada)</th><th>Geocerca / Mapa</th><th>Foto</th></tr></thead>
+              <thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Neto</th><th>Actividad / Proyecto</th><th>Geocerca / Mapa</th><th>Foto</th></tr></thead>
               <tbody id="tablaInfTiempo"></tbody>
             </table>
           </div>
@@ -322,7 +322,7 @@
         </div>
       </div>
 
-      <!-- 5. EMPLEADOS (CON ASIGNACIÓN PREDEFINIDA DE ACTIVIDAD Y PROYECTO) -->
+      <!-- 5. EMPLEADOS -->
       <div id="sec-empleados" class="seccion" style="display:none;">
         <div class="card">
           <div class="subtabs">
@@ -372,7 +372,7 @@
         </div>
       </div>
 
-      <!-- 6. ACTIVIDADES, PROYECTOS Y CLIENTES (CON DRAWER LATERAL) -->
+      <!-- 6. ACTIVIDADES, PROYECTOS Y CLIENTES -->
       <div id="sec-operacion" class="seccion" style="display:none;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -440,7 +440,7 @@
         </div>
       </div>
 
-      <!-- 9. AJUSTES Y CONFIGURACIÓN (CREDENCIALES + ENVÍO AUTOMÁTICO DE INFORMES POR MAIL) -->
+      <!-- 9. AJUSTES Y CONFIGURACIÓN (CREDENCIALES + 3 OPCIONES TILDABLES DE ENVÍO PROGRAMADO) -->
       <div id="sec-ajustes" class="seccion" style="display:none;">
         <div class="card">
           <h3 style="margin-top:0;">🔐 Seguridad y Credenciales de Administrador</h3>
@@ -456,25 +456,45 @@
 
         <div class="card">
           <h3 style="margin-top:0;">📧 Envío Programado de Informes por Correo</h3>
-          <div class="row-form">
-            <label>Estado del envío automático</label>
-            <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailActivo"> Activar envío automático programado</label>
-          </div>
+          <p style="font-size:13px; color:#6b7280; margin-top:0;">Tildá y activá hasta 3 formas de envío en paralelo según tus necesidades:</p>
 
-          <div class="row-form">
-            <label>Frecuencia de envío</label>
-            <select id="mailFrecuencia" onchange="toggleCadaDiasInput()">
+          <!-- Opción tildable 1 -->
+          <div class="regla-mail-box">
+            <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r1Activo"> <b>Forma de envío 1:</b></label>
+            <select id="r1Tipo" onchange="toggleReglaDias(1)">
               <option value="diario">Diaria (todos los días)</option>
               <option value="semanal">Semanal (todos los lunes)</option>
               <option value="cada_x_dias">Cada determinada cantidad de días</option>
-              <option value="mensual">Mensualmente (el día 1 de cada mes)</option>
+              <option value="mensual">Mensualmente (día 1 de cada mes)</option>
             </select>
-            <span id="boxCadaDias" style="display:none;">
-              Cada <input type="number" id="mailCadaDias" min="1" max="90" value="3" style="width:70px;"> días
-            </span>
+            <span id="r1BoxDias" style="display:none;">Cada <input type="number" id="r1Dias" min="1" max="90" value="1" style="width:65px;"> días</span>
           </div>
 
-          <div class="row-form">
+          <!-- Opción tildable 2 -->
+          <div class="regla-mail-box">
+            <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r2Activo"> <b>Forma de envío 2:</b></label>
+            <select id="r2Tipo" onchange="toggleReglaDias(2)">
+              <option value="diario">Diaria (todos los días)</option>
+              <option value="semanal" selected>Semanal (todos los lunes)</option>
+              <option value="cada_x_dias">Cada determinada cantidad de días</option>
+              <option value="mensual">Mensualmente (día 1 de cada mes)</option>
+            </select>
+            <span id="r2BoxDias" style="display:none;">Cada <input type="number" id="r2Dias" min="1" max="90" value="7" style="width:65px;"> días</span>
+          </div>
+
+          <!-- Opción tildable 3 -->
+          <div class="regla-mail-box">
+            <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r3Activo"> <b>Forma de envío 3:</b></label>
+            <select id="r3Tipo" onchange="toggleReglaDias(3)">
+              <option value="diario">Diaria (todos los días)</option>
+              <option value="semanal">Semanal (todos los lunes)</option>
+              <option value="cada_x_dias" selected>Cada determinada cantidad de días</option>
+              <option value="mensual">Mensualmente (día 1 de cada mes)</option>
+            </select>
+            <span id="r3BoxDias" style="display:inline-block;">Cada <input type="number" id="r3Dias" min="1" max="90" value="15" style="width:65px;"> días</span>
+          </div>
+
+          <div class="row-form" style="margin-top:14px;">
             <label>Hora aproximada de envío</label>
             <select id="mailHoraEnvio">
               <option value="7">07:00 hs</option>
@@ -487,18 +507,18 @@
           </div>
 
           <div class="row-form" style="align-items:flex-start;">
-            <label>Opciones de informes a enviar</label>
+            <label>Contenido de los informes</label>
             <div style="display:flex; flex-direction:column; gap:8px;">
-              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncTiempo"> ⏱️ Informe de Tiempo Registrado (Horas Brutas y Netas)</label>
-              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncAsistencia"> 📊 Informe de Asistencia y Puntualidad (Tardanzas y Geocerca)</label>
-              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncHojas"> 📅 Planilla adjunta CSV / Excel de Hojas de Horas</label>
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncTiempo"> ⏱️ Informe de Tiempo Registrado</label>
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncAsistencia"> 📊 Informe de Asistencia y Puntualidad</label>
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncHojas"> 📅 Planilla adjunta CSV / Excel mensual</label>
             </div>
           </div>
 
           <div class="row-form" style="align-items:flex-start;">
             <label>Destinatarios (hasta 3 correos)</label>
             <div style="display:flex; flex-direction:column; gap:8px; flex:1; max-width:360px;">
-              <input type="email" id="mailDest1" placeholder="Correo principal (ej: gerencia@empresa.com)">
+              <input type="email" id="mailDest1" placeholder="Correo principal">
               <input type="email" id="mailDest2" placeholder="Segundo correo (opcional)">
               <input type="email" id="mailDest3" placeholder="Tercer correo (opcional)">
             </div>
@@ -515,7 +535,7 @@
     </div>
   </div>
 
-  <!-- DRAWER LATERAL: AÑADIR NUEVA ACTIVIDAD (IDÉNTICO A IMAGEN 3) -->
+  <!-- DRAWER LATERAL: AÑADIR NUEVA ACTIVIDAD -->
   <div id="drawerActividad" class="drawer-backdrop" onclick="if(event.target===this)cerrarDrawerActividad()">
     <div class="drawer-panel">
       <div>
@@ -542,7 +562,6 @@
             <option value="Técnico">Técnico / Soporte</option>
             <option value="Ventas">Ventas / Atención</option>
           </select>
-          <span style="font-size:11px; color:#6b7280;">Los miembros del grupo sólo podrán ver las Actividades asignadas a ellos.</span>
         </div>
 
         <div class="drawer-field">
@@ -611,7 +630,7 @@
           document.getElementById("loginMsg").innerText = "Usuario o contraseña incorrectos";
         }
       } catch (e) {
-        document.getElementById("loginMsg").innerText = "Error de conexión con Apps Script";
+        document.getElementById("loginMsg").innerText = "Error de conexión con Apps Script: " + e.message;
       }
     }
 
@@ -661,9 +680,7 @@
       document.getElementById("drawerActividad").style.display = "flex";
     }
 
-    function cerrarDrawerActividad() {
-      document.getElementById("drawerActividad").style.display = "none";
-    }
+    function cerrarDrawerActividad() { document.getElementById("drawerActividad").style.display = "none"; }
 
     function guardarActividadDesdeDrawer() {
       const nombre = document.getElementById("drwActNombre").value.trim();
@@ -820,7 +837,12 @@
       a.click();
     }
 
-    // --- CONFIGURACIÓN GENERAL Y AJUSTES ---
+    // --- CONFIGURACIÓN GENERAL Y 3 REGLAS DE CORREO ---
+    function toggleReglaDias(num) {
+      const tipo = document.getElementById("r" + num + "Tipo").value;
+      document.getElementById("r" + num + "BoxDias").style.display = tipo === "cada_x_dias" ? "inline-block" : "none";
+    }
+
     function cargarFormularioConfig() {
       const c = appData.config;
       document.getElementById("cfgNombre").value = c.nombreHorario || "Horario Semana";
@@ -831,13 +853,18 @@
       document.getElementById("cfgIncluirAntes").checked = !!c.incluirAntesInicio;
       document.getElementById("cfgDividirMedianoche").value = c.dividirMedianoche || "00:00";
 
-      // Solapa Ajustes (Credenciales + Envío de Informes)
       document.getElementById("cfgNewUser").value = c.adminUser;
       document.getElementById("cfgNewPass").value = c.adminPass;
+
       const env = c.envioInformes || {};
-      document.getElementById("mailActivo").checked = !!env.activo;
-      document.getElementById("mailFrecuencia").value = env.frecuencia || "semanal";
-      document.getElementById("mailCadaDias").value = env.cadaDias || 3;
+      [1, 2, 3].forEach(n => {
+        const reg = env["regla" + n] || { activo: false, tipo: "diario", cadaDias: 3 };
+        document.getElementById("r" + n + "Activo").checked = !!reg.activo;
+        document.getElementById("r" + n + "Tipo").value = reg.tipo || "diario";
+        document.getElementById("r" + n + "Dias").value = reg.cadaDias || 3;
+        toggleReglaDias(n);
+      });
+
       document.getElementById("mailHoraEnvio").value = String(env.horaEnvio || 8);
       document.getElementById("mailIncTiempo").checked = env.incluirTiempo !== false;
       document.getElementById("mailIncAsistencia").checked = env.incluirAsistencia !== false;
@@ -846,14 +873,8 @@
       document.getElementById("mailDest1").value = mails[0] || "";
       document.getElementById("mailDest2").value = mails[1] || "";
       document.getElementById("mailDest3").value = mails[2] || "";
-      toggleCadaDiasInput();
 
       cambiarDisposicion(c.disposicion || "Cortado");
-    }
-
-    function toggleCadaDiasInput() {
-      const f = document.getElementById("mailFrecuencia").value;
-      document.getElementById("boxCadaDias").style.display = f === "cada_x_dias" ? "inline-block" : "none";
     }
 
     function cambiarDisposicion(tipo) {
@@ -945,13 +966,11 @@
         c.minutosSemanales = Number(document.getElementById("cfgMinSem").value);
       }
 
-      // Credenciales y programación de correo desde Ajustes
       c.adminUser = document.getElementById("cfgNewUser").value.trim() || credUser;
       c.adminPass = document.getElementById("cfgNewPass").value.trim() || credPass;
+
+      const prevEnv = c.envioInformes || {};
       c.envioInformes = {
-        activo: document.getElementById("mailActivo").checked,
-        frecuencia: document.getElementById("mailFrecuencia").value,
-        cadaDias: Number(document.getElementById("mailCadaDias").value || 3),
         horaEnvio: Number(document.getElementById("mailHoraEnvio").value || 8),
         incluirTiempo: document.getElementById("mailIncTiempo").checked,
         incluirAsistencia: document.getElementById("mailIncAsistencia").checked,
@@ -961,7 +980,24 @@
           document.getElementById("mailDest2").value.trim(),
           document.getElementById("mailDest3").value.trim()
         ],
-        ultimoEnvioISO: (c.envioInformes && c.envioInformes.ultimoEnvioISO) ? c.envioInformes.ultimoEnvioISO : ""
+        regla1: {
+          activo: document.getElementById("r1Activo").checked,
+          tipo: document.getElementById("r1Tipo").value,
+          cadaDias: Number(document.getElementById("r1Dias").value || 1),
+          ultimoISO: (prevEnv.regla1 && prevEnv.regla1.ultimoISO) || ""
+        },
+        regla2: {
+          activo: document.getElementById("r2Activo").checked,
+          tipo: document.getElementById("r2Tipo").value,
+          cadaDias: Number(document.getElementById("r2Dias").value || 7),
+          ultimoISO: (prevEnv.regla2 && prevEnv.regla2.ultimoISO) || ""
+        },
+        regla3: {
+          activo: document.getElementById("r3Activo").checked,
+          tipo: document.getElementById("r3Tipo").value,
+          cadaDias: Number(document.getElementById("r3Dias").value || 15),
+          ultimoISO: (prevEnv.regla3 && prevEnv.regla3.ultimoISO) || ""
+        }
       };
 
       await fetch(API_URL, {
