@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Asistencia Facial</title>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #121212; color: #fff; text-align: center; padding: 20px; margin: 0; }
+    h2 { margin-bottom: 12px; }
+    video { width: 100%; max-width: 380px; border-radius: 14px; border: 3px solid #333; background: #000; transform: scaleX(-1); }
+    #detectado { font-size: 22px; font-weight: bold; margin: 16px 0; color: #ffd54f; min-height: 32px; }
+    .botones { display: flex; gap: 15px; justify-content: center; max-width: 380px; margin: 0 auto; }
+    button { flex: 1; padding: 18px; font-size: 18px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; }
+    .entrada { background: #2e7d32; }
+    .salida { background: #c62828; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    #estado { margin-top: 20px; font-size: 18px; font-weight: bold; color: #4caf50; min-height: 28px; }
+  </style>
+</head>
+<body>
+  <h2>Fichaje Facial</h2>
+  <video id="camara" autoplay muted playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <div id="detectado">Cargando modelos de IA...</div>
+
+  <div class="botones">
+    <button class="entrada" id="btnEntrada" disabled onclick="fichar('ENTRADA')">ENTRADA</button>
+    <button class="salida" id="btnSalida" disabled onclick="fichar('SALIDA')">SALIDA</button>
+  </div>
+  <div id="estado"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwZ7ZxI-z-Xj1O5Id5sKamV6EXTT4__2pvHLCKq6qgd1zzK2o7sdjH6Le6CXbB3_McU5g/exec"; // Ejemplo: https://script.google.com/macros/s/AKfycb.../exec
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+
+    const video = document.getElementById('camara');
+    const canvas = document.getElementById('canvas');
+    const detectadoDiv = document.getElementById('detectado');
+    const estadoDiv = document.getElementById('estado');
+    let faceMatcher = null;
+    let empleadoActual = null;
+    let enviando = false;
+
+    async function iniciar() {
+      try {
+        await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+        detectadoDiv.innerText = "Descargando rostros base...";
+        const resp = await fetch(API_URL);
+        const rostrosBase = await resp.json();
+
+        if (!rostrosBase || rostrosBase.length === 0) {
+          detectadoDiv.style.color = "#ff5252";
+          detectadoDiv.innerText = "No hay fotos en Rostros Base";
+          return;
+        }
+
+        const descriptores = [];
+        for (let i = 0; i < rostrosBase.length; i++) {
+          detectadoDiv.innerText = "Analizando (" + (i + 1) + "/" + rostrosBase.length + "): " + rostrosBase[i].nombre;
+          const img = await faceapi.fetchImage(rostrosBase[i].imagen);
+          const det = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
+          if (det) {
+            descriptores.push(new faceapi.LabeledFaceDescriptors(rostrosBase[i].nombre, [det.descriptor]));
+          }
+        }
+
+        faceMatcher = new faceapi.FaceMatcher(descriptores, 0.55);
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
+        detectadoDiv.innerText = "Mirá a la cámara para identificarte";
+        setInterval(escanearRostro, 900);
+
+      } catch (err) {
+        detectadoDiv.style.color = "#ff5252";
+        detectadoDiv.innerText = "Error: " + err.message;
+      }
+    }
+
+    async function escanearRostro() {
+      if (!faceMatcher || video.paused || video.ended || enviando) return;
+      const det = await faceapi.detectSingleFace(video).withFaceLandmarks().withFaceDescriptor();
+
+      if (det) {
+        const match = faceMatcher.findBestMatch(det.descriptor);
+        if (match.label !== "unknown") {
+          empleadoActual = match.label;
+          detectadoDiv.style.color = "#4caf50";
+          detectadoDiv.innerText = "Hola, " + empleadoActual;
+          document.getElementById('btnEntrada').disabled = false;
+          document.getElementById('btnSalida').disabled = false;
+          return;
+        }
+      }
+      empleadoActual = null;
+      detectadoDiv.style.color = "#ffd54f";
+      detectadoDiv.innerText = "Rostro no reconocido";
+      document.getElementById('btnEntrada').disabled = true;
+      document.getElementById('btnSalida').disabled = true;
+    }
+
+    async function fichar(movimiento) {
+      if (!empleadoActual || enviando) return;
+      enviando = true;
+      const nombreConfirmado = empleadoActual;
+
+      document.getElementById('btnEntrada').disabled = true;
+      document.getElementById('btnSalida').disabled = true;
+      estadoDiv.style.color = "#ffd54f";
+      estadoDiv.innerText = "Guardando fichada...";
+
+      canvas.width = video.videoWidth || 320;
+      canvas.height = video.videoHeight || 240;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const foto = canvas.toDataURL('image/jpeg', 0.7);
+
+      try {
+        const respuesta = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            empleado: nombreConfirmado,
+            movimiento: movimiento,
+            foto: foto
+          })
+        });
+        const resultado = await respuesta.json();
+        estadoDiv.style.color = resultado.ok ? "#4caf50" : "#ff5252";
+        estadoDiv.innerText = resultado.mensaje;
+      } catch (err) {
+        estadoDiv.style.color = "#ff5252";
+        estadoDiv.innerText = "Error de conexión: " + err.message;
+      }
+
+      setTimeout(() => {
+        estadoDiv.innerText = "";
+        enviando = false;
+      }, 4000);
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
