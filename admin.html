@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel de Control - Gestión de Tiempo y Asistencia</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f3f4f6; color: #1f2937; margin: 0; }
@@ -72,17 +74,23 @@
     .color-dot.selected { border-color: #111827; transform: scale(1.1); }
     .dot-inline { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
     .regla-mail-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .permisos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 10px 0; }
+    .permisos-grid label { font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    #mapaInteractivoLoc { width: 100%; height: 320px; border-radius: 8px; border: 1px solid #cbd5e1; z-index: 1; }
   </style>
 </head>
 <body>
   <header>
     <div><strong>📊 Panel de Control — Control Horario y Asistencia</strong></div>
-    <a href="index.html">← Ir al Quiosco Facial</a>
+    <div style="display:flex; gap:16px; align-items:center;">
+      <span id="badgeUsuarioLogueado" style="font-size:12px; background:#334155; padding:4px 10px; border-radius:12px;"></span>
+      <a href="index.html">← Ir al Quiosco Facial</a>
+    </div>
   </header>
 
   <div id="loginBox" class="card">
-    <h3 style="margin-top:0;">Acceso Administrador</h3>
-    <p style="font-size:12px; color:#6b7280;">Usuario: <b>admin</b> | Contraseña: <b>1234</b></p>
+    <h3 style="margin-top:0;">Acceso al Panel</h3>
+    <p style="font-size:12px; color:#6b7280;">Usuario inicial: <b>admin</b> | Contraseña: <b>1234</b></p>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <input type="text" id="loginUser" placeholder="Usuario">
       <input type="password" id="loginPass" placeholder="Contraseña">
@@ -101,7 +109,7 @@
       <button class="nav-btn" id="nav-operacion" onclick="irSeccion('operacion')">🗂️ Actividades y Proyectos</button>
       <button class="nav-btn" id="nav-festivos" onclick="irSeccion('festivos')">🎉 Festivos</button>
       <button class="nav-btn" id="nav-localizaciones" onclick="irSeccion('localizaciones')">📍 Localizaciones</button>
-      <button class="nav-btn" id="nav-ajustes" onclick="irSeccion('ajustes')">⚙️ Ajustes</button>
+      <button class="nav-btn" id="nav-ajustes" onclick="irSeccion('ajustes')">⚙️ Ajustes y Usuarios</button>
     </nav>
 
     <div class="container">
@@ -111,7 +119,7 @@
         <div class="dash-layout">
           <div>
             <div class="card" style="text-align:center;">
-              <div style="font-size:13px; color:#6b7280;">Hola <b>Administrador</b></div>
+              <div style="font-size:13px; color:#6b7280;">Hola <b id="saludoUsuarioDash">Administrador</b></div>
               <div id="relojVivo" style="font-size:32px; font-weight:700; margin:6px 0;">00:00:00</div>
               <button class="btn-green" onclick="window.location.href='index.html'">▶ Abrir Quiosco de Entrada / Salida</button>
             </div>
@@ -422,43 +430,70 @@
         </div>
       </div>
 
-      <!-- 8. LOCALIZACIONES -->
+      <!-- 8. LOCALIZACIONES CON MAPA INTERACTIVO -->
       <div id="sec-localizaciones" class="seccion" style="display:none;">
         <div class="card">
           <h3 style="margin-top:0;">Localizaciones y Geocercas</h3>
+          <p style="font-size:12px; color:#6b7280; margin-top:0;">Hacé clic en <b>📍 Usar mi GPS</b> o hacé clic / arrastrá el marcador directamente en el mapa para fijar el punto exacto de la sede.</p>
           <div class="row-form">
-            <input type="text" id="newLocNom" placeholder="Nombre sede">
+            <input type="text" id="newLocNom" placeholder="Nombre sede (ej: Oficina Central)">
             <input type="text" id="newLocDir" placeholder="Dirección">
-            <input type="text" id="newLocLat" placeholder="Latitud" style="width:140px;">
-            <input type="text" id="newLocLng" placeholder="Longitud" style="width:140px;">
-            <input type="number" id="newLocRadio" value="150" placeholder="Radio m" style="width:95px;">
+            <input type="text" id="newLocLat" placeholder="Latitud" style="width:125px;" onchange="sincronizarInputsAMapa()">
+            <input type="text" id="newLocLng" placeholder="Longitud" style="width:125px;" onchange="sincronizarInputsAMapa()">
+            <input type="number" id="newLocRadio" value="150" placeholder="Radio m" style="width:90px;" onchange="sincronizarInputsAMapa()">
             <button class="btn-blue" onclick="usarMiUbicacionSede()">📍 Usar mi GPS</button>
             <button class="btn-orange" onclick="agregarLocalizacion()">+ Guardar sede</button>
           </div>
-          <div id="mapaLocalizacionEmbed" style="margin:14px 0;"></div>
+
+          <div id="mapaInteractivoLoc" style="margin:14px 0;"></div>
+
           <table><thead><tr><th>Sede</th><th>Dirección</th><th>Coordenadas</th><th>Radio</th><th>Acción</th></tr></thead><tbody id="tablaLocBody"></tbody></table>
         </div>
       </div>
 
-      <!-- 9. AJUSTES Y CONFIGURACIÓN (CREDENCIALES + 3 OPCIONES TILDABLES DE ENVÍO PROGRAMADO) -->
+      <!-- 9. AJUSTES: GESTIÓN DE USUARIOS POR PERFIL + ENVÍO PROGRAMADO -->
       <div id="sec-ajustes" class="seccion" style="display:none;">
         <div class="card">
-          <h3 style="margin-top:0;">🔐 Seguridad y Credenciales de Administrador</h3>
+          <h3 style="margin-top:0;">👥 Usuarios del Sistema y Permisos por Perfil</h3>
+          <p style="font-size:12px; color:#6b7280; margin-top:0;">Creá usuarios con distintos perfiles y elegí qué módulos y funciones tiene habilitados cada uno.</p>
+
           <div class="row-form">
-            <label>Usuario administrador</label>
-            <input type="text" id="cfgNewUser" placeholder="Usuario">
+            <input type="text" id="usrNombreReal" placeholder="Nombre completo (ej: Juan Pérez)">
+            <input type="text" id="usrLogin" placeholder="Usuario de acceso">
+            <input type="password" id="usrPass" placeholder="Contraseña">
+            <select id="usrPerfilPreset" onchange="aplicarPlantillaPerfil()">
+              <option value="Administrador">Perfil: Administrador (Todo)</option>
+              <option value="Supervisor">Perfil: Supervisor Operativo</option>
+              <option value="RRHH">Perfil: RRHH / Liquidación</option>
+              <option value="Personalizado">Perfil: Personalizado</option>
+            </select>
           </div>
-          <div class="row-form">
-            <label>Contraseña administrador</label>
-            <input type="password" id="cfgNewPass" placeholder="Contraseña">
+
+          <div style="font-size:12px; font-weight:600; color:#374151;">Funciones habilitadas para este usuario:</div>
+          <div class="permisos-grid" id="gridPermisosNuevoUsuario">
+            <label><input type="checkbox" id="perm-dashboard" checked> 🏠 Panel de control</label>
+            <label><input type="checkbox" id="perm-hojas" checked> 📅 Hojas de horas</label>
+            <label><input type="checkbox" id="perm-informes" checked> 📈 Informes</label>
+            <label><input type="checkbox" id="perm-horarios" checked> 🕒 Horarios de trabajo</label>
+            <label><input type="checkbox" id="perm-empleados" checked> 👥 Empleados</label>
+            <label><input type="checkbox" id="perm-operacion" checked> 🗂️ Actividades y Proyectos</label>
+            <label><input type="checkbox" id="perm-festivos" checked> 🎉 Festivos</label>
+            <label><input type="checkbox" id="perm-localizaciones" checked> 📍 Localizaciones</label>
+            <label><input type="checkbox" id="perm-ajustes" checked> ⚙️ Ajustes y Usuarios</label>
           </div>
+
+          <button class="btn-blue" onclick="agregarUsuarioSistema()">+ Agregar Usuario y Guardar</button>
+
+          <table style="margin-top:16px;">
+            <thead><tr><th>Nombre</th><th>Usuario</th><th>Perfil</th><th>Módulos Habilitados</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody id="tablaUsuariosBody"></tbody>
+          </table>
         </div>
 
         <div class="card">
           <h3 style="margin-top:0;">📧 Envío Programado de Informes por Correo</h3>
           <p style="font-size:13px; color:#6b7280; margin-top:0;">Tildá y activá hasta 3 formas de envío en paralelo según tus necesidades:</p>
 
-          <!-- Opción tildable 1 -->
           <div class="regla-mail-box">
             <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r1Activo"> <b>Forma de envío 1:</b></label>
             <select id="r1Tipo" onchange="toggleReglaDias(1)">
@@ -470,7 +505,6 @@
             <span id="r1BoxDias" style="display:none;">Cada <input type="number" id="r1Dias" min="1" max="90" value="1" style="width:65px;"> días</span>
           </div>
 
-          <!-- Opción tildable 2 -->
           <div class="regla-mail-box">
             <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r2Activo"> <b>Forma de envío 2:</b></label>
             <select id="r2Tipo" onchange="toggleReglaDias(2)">
@@ -482,7 +516,6 @@
             <span id="r2BoxDias" style="display:none;">Cada <input type="number" id="r2Dias" min="1" max="90" value="7" style="width:65px;"> días</span>
           </div>
 
-          <!-- Opción tildable 3 -->
           <div class="regla-mail-box">
             <label style="width:auto; cursor:pointer;"><input type="checkbox" id="r3Activo"> <b>Forma de envío 3:</b></label>
             <select id="r3Tipo" onchange="toggleReglaDias(3)">
@@ -584,6 +617,12 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwZ7ZxI-z-Xj1O5Id5sKamV6EXTT4__2pvHLCKq6qgd1zzK2o7sdjH6Le6CXbB3_McU5g/exec";
+    const MODULOS_KEYS = ["dashboard", "hojas", "informes", "horarios", "empleados", "operacion", "festivos", "localizaciones", "ajustes"];
+    const NOMBRES_MODULOS = {
+      dashboard: "Panel", hojas: "Hojas", informes: "Informes", horarios: "Horarios",
+      empleados: "Empleados", operacion: "Actividades", festivos: "Festivos",
+      localizaciones: "Mapa/GPS", ajustes: "Ajustes"
+    };
     const NOMBRES_DIAS = [
       { id: "1", letra: "L", nombre: "lunes" },
       { id: "2", letra: "M", nombre: "martes" },
@@ -599,11 +638,12 @@
       "#d500f9", "#80deea", "#64b5f6"
     ];
 
-    let appData = null, credUser = "", credPass = "";
+    let appData = null, credUser = "", credPass = "", usuarioActualObj = null;
     let fotoAltaBase64 = null, streamAlta = null;
     let offsetSemanaHojas = 0;
     let colorActividadSeleccionado = "#795548";
     let charts = {};
+    let mapaLeaflet = null, marcadorLeaflet = null, circuloLeaflet = null;
 
     setInterval(() => {
       const el = document.getElementById("relojVivo");
@@ -621,21 +661,46 @@
       document.getElementById("loginMsg").innerText = "Verificando...";
       try {
         await recargarDatosAdmin();
-        if (u === appData.config.adminUser && p === appData.config.adminPass) {
+        const listaUsuarios = appData.config.usuarios || [];
+        const encontrado = listaUsuarios.find(x => x.activo !== false && x.usuario === u && x.password === p);
+
+        if (encontrado) {
+          usuarioActualObj = encontrado;
+        } else if (u === appData.config.adminUser && p === appData.config.adminPass) {
+          usuarioActualObj = { usuario: u, nombre: "Administrador", perfil: "Administrador", permisos: { dashboard: true, hojas: true, informes: true, horarios: true, empleados: true, operacion: true, festivos: true, localizaciones: true, ajustes: true } };
+        }
+
+        if (usuarioActualObj) {
           credUser = u; credPass = p;
           document.getElementById("loginBox").style.display = "none";
           document.getElementById("appShell").style.display = "block";
+          document.getElementById("badgeUsuarioLogueado").innerText = `👤 ${usuarioActualObj.nombre} (${usuarioActualObj.perfil})`;
+          document.getElementById("saludoUsuarioDash").innerText = usuarioActualObj.nombre;
+          aplicarPermisosUsuario();
           inicializarTodo();
         } else {
-          document.getElementById("loginMsg").innerText = "Usuario o contraseña incorrectos";
+          document.getElementById("loginMsg").innerText = "Usuario, contraseña incorrectos o cuenta desactivada";
         }
       } catch (e) {
-        document.getElementById("loginMsg").innerText = "Error de conexión con Apps Script: " + e.message;
+        document.getElementById("loginMsg").innerText = "Error de conexión: " + e.message;
       }
+    }
+
+    function aplicarPermisosUsuario() {
+      const perms = usuarioActualObj.permisos || {};
+      let primeraPermitida = null;
+      MODULOS_KEYS.forEach(k => {
+        const habilitado = perms[k] !== false;
+        const btn = document.getElementById("nav-" + k);
+        if (btn) btn.style.display = habilitado ? "inline-block" : "none";
+        if (habilitado && !primeraPermitida) primeraPermitida = k;
+      });
+      if (primeraPermitida) irSeccion(primeraPermitida);
     }
 
     function inicializarTodo() {
       cargarFormularioConfig();
+      renderUsuariosSistema();
       renderDashboard();
       renderHojasHoras();
       poblarFiltrosInformes();
@@ -648,15 +713,197 @@
     }
 
     function irSeccion(nombre, subtab) {
+      const perms = (usuarioActualObj && usuarioActualObj.permisos) || {};
+      if (perms[nombre] === false) return;
+
       document.querySelectorAll(".seccion").forEach(s => s.style.display = "none");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("sec-" + nombre).style.display = "block";
       const nav = document.getElementById("nav-" + nombre);
       if (nav) nav.classList.add("active");
+
+      if (nombre === "localizaciones") {
+        setTimeout(() => {
+          inicializarMapaInteractivo();
+          if (mapaLeaflet) mapaLeaflet.invalidateSize();
+        }, 120);
+      }
       if (nombre === "operacion" && subtab) {
         const btn = document.getElementById("subop-btn-" + subtab);
         if (btn) verSubOp(subtab, btn);
       }
+    }
+
+    // --- GESTIÓN DE USUARIOS Y PERFILES ---
+    function aplicarPlantillaPerfil() {
+      const perfil = document.getElementById("usrPerfilPreset").value;
+      const mapaPerfiles = {
+        Administrador: { dashboard: true, hojas: true, informes: true, horarios: true, empleados: true, operacion: true, festivos: true, localizaciones: true, ajustes: true },
+        Supervisor:    { dashboard: true, hojas: true, informes: true, horarios: false, empleados: true, operacion: true, festivos: false, localizaciones: true, ajustes: false },
+        RRHH:          { dashboard: true, hojas: true, informes: true, horarios: true, empleados: true, operacion: false, festivos: true, localizaciones: false, ajustes: false }
+      };
+      if (mapaPerfiles[perfil]) {
+        MODULOS_KEYS.forEach(k => document.getElementById("perm-" + k).checked = mapaPerfiles[perfil][k]);
+      }
+    }
+
+    function renderUsuariosSistema() {
+      const tbody = document.getElementById("tablaUsuariosBody");
+      tbody.innerHTML = "";
+      const lista = appData.config.usuarios || [];
+      lista.forEach((u, idx) => {
+        const modulosActivos = MODULOS_KEYS.filter(k => u.permisos && u.permisos[k]).map(k => NOMBRES_MODULOS[k]).join(", ");
+        const esPrincipal = idx === 0;
+        tbody.innerHTML += `<tr>
+          <td><b>${u.nombre}</b></td>
+          <td>${u.usuario}</td>
+          <td>${u.perfil}</td>
+          <td style="font-size:12px;">${modulosActivos || "Ninguno"}</td>
+          <td><span class="${u.activo !== false ? 'badge-ok' : 'badge-tarde'}">${u.activo !== false ? 'ACTIVO' : 'INACTIVO'}</span></td>
+          <td>
+            ${esPrincipal ? '<span style="font-size:11px;color:#6b7280;">Principal</span>' : `
+              <button class="btn-outline" style="padding:4px 8px;font-size:11px;" onclick="toggleEstadoUsuario(${idx})">${u.activo !== false ? 'Desactivar' : 'Activar'}</button>
+              <button class="btn-red" onclick="eliminarUsuario(${idx})">Eliminar</button>
+            `}
+          </td>
+        </tr>`;
+      });
+    }
+
+    function agregarUsuarioSistema() {
+      const nombre = document.getElementById("usrNombreReal").value.trim();
+      const usuario = document.getElementById("usrLogin").value.trim();
+      const password = document.getElementById("usrPass").value.trim();
+      const perfil = document.getElementById("usrPerfilPreset").value;
+      if (!nombre || !usuario || !password) { alert("Completá nombre, usuario y contraseña."); return; }
+
+      if ((appData.config.usuarios || []).some(u => u.usuario.toLowerCase() === usuario.toLowerCase())) {
+        alert("Ya existe un usuario con ese identificador."); return;
+      }
+
+      const permisos = {};
+      MODULOS_KEYS.forEach(k => permisos[k] = document.getElementById("perm-" + k).checked);
+
+      appData.config.usuarios.push({ nombre, usuario, password, perfil, activo: true, permisos });
+      document.getElementById("usrNombreReal").value = "";
+      document.getElementById("usrLogin").value = "";
+      document.getElementById("usrPass").value = "";
+      renderUsuariosSistema();
+      guardarConfiguracion();
+    }
+
+    function toggleEstadoUsuario(idx) {
+      appData.config.usuarios[idx].activo = !(appData.config.usuarios[idx].activo !== false);
+      renderUsuariosSistema();
+      guardarConfiguracion();
+    }
+
+    function eliminarUsuario(idx) {
+      if (!confirm("¿Eliminar este usuario del panel?")) return;
+      appData.config.usuarios.splice(idx, 1);
+      renderUsuariosSistema();
+      guardarConfiguracion();
+    }
+
+    // --- LOCALIZACIONES CON MAPA INTERACTIVO LEAFLET ---
+    function inicializarMapaInteractivo() {
+      const latInput = parseFloat(document.getElementById("newLocLat").value);
+      const lngInput = parseFloat(document.getElementById("newLocLng").value);
+      const loc0 = (appData.config.localizaciones || [])[0];
+      const latInicial = !isNaN(latInput) ? latInput : (loc0 ? Number(loc0.lat) : -35.9152);
+      const lngInicial = !isNaN(lngInput) ? lngInput : (loc0 ? Number(loc0.lng) : -64.2941);
+      const radioInicial = Number(document.getElementById("newLocRadio").value || 150);
+
+      if (!mapaLeaflet) {
+        mapaLeaflet = L.map("mapaInteractivoLoc").setView([latInicial, lngInicial], 16);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap"
+        }).addTo(mapaLeaflet);
+
+        marcadorLeaflet = L.marker([latInicial, lngInicial], { draggable: true }).addTo(mapaLeaflet);
+        circuloLeaflet = L.circle([latInicial, lngInicial], {
+          radius: radioInicial,
+          color: "#f97316",
+          fillColor: "#f97316",
+          fillOpacity: 0.2
+        }).addTo(mapaLeaflet);
+
+        marcadorLeaflet.on("dragend", function () {
+          const pos = marcadorLeaflet.getLatLng();
+          actualizarPuntoEnMapa(pos.lat, pos.lng, false);
+        });
+
+        mapaLeaflet.on("click", function (e) {
+          actualizarPuntoEnMapa(e.latlng.lat, e.latlng.lng, false);
+        });
+      } else {
+        actualizarPuntoEnMapa(latInicial, lngInicial, true);
+      }
+    }
+
+    function actualizarPuntoEnMapa(lat, lng, centrar) {
+      document.getElementById("newLocLat").value = Number(lat).toFixed(6);
+      document.getElementById("newLocLng").value = Number(lng).toFixed(6);
+      const radio = Number(document.getElementById("newLocRadio").value || 150);
+
+      if (!mapaLeaflet) {
+        inicializarMapaInteractivo();
+        return;
+      }
+      marcadorLeaflet.setLatLng([lat, lng]);
+      circuloLeaflet.setLatLng([lat, lng]);
+      circuloLeaflet.setRadius(radio);
+      if (centrar) mapaLeaflet.setView([lat, lng], 16);
+    }
+
+    function sincronizarInputsAMapa() {
+      const lat = parseFloat(document.getElementById("newLocLat").value);
+      const lng = parseFloat(document.getElementById("newLocLng").value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        actualizarPuntoEnMapa(lat, lng, true);
+      }
+    }
+
+    function usarMiUbicacionSede() {
+      if (!navigator.geolocation) {
+        alert("Tu navegador no soporta geolocalización.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        actualizarPuntoEnMapa(lat, lng, true);
+      }, err => {
+        alert("No se pudo obtener el GPS (" + err.message + "). Verificá permisos de ubicación en el navegador.");
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function renderLocalizaciones() {
+      const locs = appData.config.localizaciones || [];
+      document.getElementById("tablaLocBody").innerHTML = locs.map((l, i) => `
+        <tr>
+          <td><b>${l.nombre}</b></td>
+          <td>${l.direccion || "-"}</td>
+          <td>${l.lat}, ${l.lng}</td>
+          <td>${l.radio} m</td>
+          <td>
+            <button class="btn-outline" style="padding:4px 8px;font-size:11px;" onclick="actualizarPuntoEnMapa(${l.lat}, ${l.lng}, true)">Ver en mapa</button>
+            <button class="btn-red" onclick="appData.config.localizaciones.splice(${i},1);guardarConfiguracion();renderLocalizaciones()">Eliminar</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function agregarLocalizacion() {
+      const nombre = document.getElementById("newLocNom").value.trim();
+      const direccion = document.getElementById("newLocDir").value.trim();
+      const lat = parseFloat(document.getElementById("newLocLat").value);
+      const lng = parseFloat(document.getElementById("newLocLng").value);
+      const radio = Number(document.getElementById("newLocRadio").value || 150);
+      if (!nombre || isNaN(lat) || isNaN(lng)) { alert("Completá el nombre de la sede y marcá el punto en el mapa o con GPS."); return; }
+      appData.config.localizaciones.push({ nombre, direccion, lat, lng, radio, geofence: true });
+      guardarConfiguracion();
+      renderLocalizaciones();
+      renderDashboard();
     }
 
     // --- DRAWER AÑADIR ACTIVIDAD ---
@@ -733,6 +980,8 @@
       const loc0 = (appData.config.localizaciones || [])[0];
       if (loc0 && loc0.lat && loc0.lng) {
         document.getElementById("dashLocMapa").innerHTML = `<iframe width="100%" height="180" style="border:0; border-radius:8px;" src="https://maps.google.com/maps?q=${loc0.lat},${loc0.lng}&z=15&output=embed"></iframe>`;
+      } else {
+        document.getElementById("dashLocMapa").innerHTML = `<span style="font-size:13px; color:#6b7280;">Aún no configuraste una sede con GPS.</span>`;
       }
 
       if (charts.dashSem) charts.dashSem.destroy();
@@ -853,9 +1102,6 @@
       document.getElementById("cfgIncluirAntes").checked = !!c.incluirAntesInicio;
       document.getElementById("cfgDividirMedianoche").value = c.dividirMedianoche || "00:00";
 
-      document.getElementById("cfgNewUser").value = c.adminUser;
-      document.getElementById("cfgNewPass").value = c.adminPass;
-
       const env = c.envioInformes || {};
       [1, 2, 3].forEach(n => {
         const reg = env["regla" + n] || { activo: false, tipo: "diario", cadaDias: 3 };
@@ -966,9 +1212,6 @@
         c.minutosSemanales = Number(document.getElementById("cfgMinSem").value);
       }
 
-      c.adminUser = document.getElementById("cfgNewUser").value.trim() || credUser;
-      c.adminPass = document.getElementById("cfgNewPass").value.trim() || credPass;
-
       const prevEnv = c.envioInformes || {};
       c.envioInformes = {
         horaEnvio: Number(document.getElementById("mailHoraEnvio").value || 8),
@@ -1004,7 +1247,6 @@
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ accion: "guardarConfig", usuario: credUser, password: credPass, nuevaConfig: c })
       });
-      credUser = c.adminUser; credPass = c.adminPass;
       ["saveMsgHorario", "saveMsgAjustes"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.innerText = "✓ Guardado"; setTimeout(() => el.innerText = "", 3000); }
@@ -1275,33 +1517,6 @@
       appData.config.festivos.push({ fecha, nombre });
       document.getElementById("newFestFecha").value = ""; document.getElementById("newFestNombre").value = "";
       guardarConfiguracion(); renderFestivos(); renderDashboard();
-    }
-
-    // --- LOCALIZACIONES ---
-    function usarMiUbicacionSede() {
-      navigator.geolocation.getCurrentPosition(pos => {
-        document.getElementById("newLocLat").value = pos.coords.latitude.toFixed(6);
-        document.getElementById("newLocLng").value = pos.coords.longitude.toFixed(6);
-      }, () => alert("No se pudo obtener el GPS."));
-    }
-
-    function renderLocalizaciones() {
-      const locs = appData.config.localizaciones || [];
-      document.getElementById("tablaLocBody").innerHTML = locs.map((l, i) => `<tr><td><b>${l.nombre}</b></td><td>${l.direccion}</td><td>${l.lat}, ${l.lng}</td><td>${l.radio} m</td><td><button class="btn-red" onclick="appData.config.localizaciones.splice(${i},1);guardarConfiguracion();renderLocalizaciones()">Eliminar</button></td></tr>`).join("");
-      if (locs[0] && locs[0].lat && locs[0].lng) {
-        document.getElementById("mapaLocalizacionEmbed").innerHTML = `<iframe width="100%" height="260" style="border:0; border-radius:8px;" src="https://maps.google.com/maps?q=${locs[0].lat},${locs[0].lng}&z=16&output=embed"></iframe>`;
-      }
-    }
-
-    function agregarLocalizacion() {
-      const nombre = document.getElementById("newLocNom").value.trim();
-      const direccion = document.getElementById("newLocDir").value.trim();
-      const lat = parseFloat(document.getElementById("newLocLat").value);
-      const lng = parseFloat(document.getElementById("newLocLng").value);
-      const radio = Number(document.getElementById("newLocRadio").value || 150);
-      if (!nombre || isNaN(lat) || isNaN(lng)) { alert("Completá nombre, latitud y longitud."); return; }
-      appData.config.localizaciones.push({ nombre, direccion, lat, lng, radio, geofence: true });
-      guardarConfiguracion(); renderLocalizaciones(); renderDashboard();
     }
   </script>
 </body>
