@@ -3,187 +3,427 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Asistencia Facial</title>
-  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <title>Quiosco de Fichaje Facial</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; background: #121212; color: #fff; text-align: center; padding: 14px; margin: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 400px; margin: 0 auto 12px; }
-    .topbar h2 { margin: 0; font-size: 20px; }
-    .btn-admin { background: #263238; color: #b0bec5; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #37474f; }
-    video { width: 100%; max-width: 380px; border-radius: 14px; border: 3px solid #333; background: #000; transform: scaleX(-1); }
-    #gpsInfo { font-size: 12px; color: #90caf9; margin-top: 8px; }
-    #detectado { font-size: 22px; font-weight: bold; margin: 16px 0; color: #ffd54f; min-height: 28px; }
-    .botones { display: flex; gap: 15px; justify-content: center; max-width: 380px; margin: 0 auto; }
-    button { flex: 1; padding: 18px; font-size: 18px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; }
-    .entrada { background: #2e7d32; }
-    .salida { background: #c62828; }
-    button:disabled { opacity: 0.25; cursor: not-allowed; }
-    #estado { margin-top: 18px; font-size: 17px; font-weight: bold; min-height: 28px; padding: 10px; border-radius: 8px; max-width: 380px; margin-left: auto; margin-right: auto; }
-    .alerta-tarde { background: #b71c1c; color: #fff; border: 2px solid #ff8a80; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 520px;
+      padding: 18px 22px 8px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #475569;
+      padding: 8px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    .icon-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .topbar-title { font-weight: 700; font-size: 16px; color: #334155; }
+
+    .kiosk-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 10px 24px 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      margin: 8px 0 10px 0;
+      color: #f97316;
+    }
+    .greeting {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .datetime-live {
+      font-size: 14px;
+      color: #64748b;
+      margin: 6px 0 22px 0;
+      font-weight: 500;
+    }
+    .datetime-live strong { color: #1e293b; font-weight: 700; }
+
+    .camera-frame {
+      position: relative;
+      width: 250px;
+      height: 320px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 3px solid #ffffff;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .camera-frame.detected {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    canvas { display: none; }
+
+    /* Barra de carga limpia sin detalles técnicos */
+    .loader-wrap {
+      width: 240px;
+      margin: 22px auto 6px auto;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: #f97316;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .loader-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
+    .instruction-text {
+      font-size: 15px;
+      color: #475569;
+      line-height: 1.45;
+      margin: 20px 0 22px 0;
+      min-height: 44px;
+      font-weight: 500;
+    }
+    .instruction-text.recognized {
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .btn-fichar {
+      padding: 15px 12px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+    .btn-fichar:active:not(:disabled) { transform: scale(0.97); }
+    .btn-fichar:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-entrada { background: #16a34a; color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+    .btn-salida  { background: #dc2626; color: #ffffff; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+
+    .feedback-toast {
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 22px;
+      color: #16a34a;
+    }
+
+    /* Modal Login Administrador al tocar la rueda dentada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.18);
+      text-align: left;
+    }
+    .modal-card h3 { margin: 0 0 6px 0; font-size: 18px; color: #0f172a; }
+    .modal-card p { margin: 0 0 16px 0; font-size: 13px; color: #64748b; }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-modal-cancel {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-modal-login {
+      background: #f97316;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Barra superior limpia -->
   <div class="topbar">
-    <h2>Fichaje Facial</h2>
-    <a href="admin.html" class="btn-admin">⚙️ Panel Admin</a>
+    <button class="icon-btn" onclick="abrirModalAdmin()" title="Configuración y Administración">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+    <span class="topbar-title">Control de Asistencia</span>
+    <button class="icon-btn" onclick="location.reload()" title="Actualizar terminal">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+    </button>
   </div>
 
-  <video id="camara" autoplay muted playsinline></video>
-  <canvas id="canvas" style="display:none;"></canvas>
-  <div id="gpsInfo">📍 Obteniendo ubicación GPS...</div>
+  <!-- Cuerpo principal -->
+  <div class="kiosk-card">
+    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 22h14"></path>
+      <path d="M5 2h14"></path>
+      <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+      <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+    </svg>
 
-  <div id="detectado">Cargando modelos de IA...</div>
+    <h1 class="greeting" id="saludoDia">Buenos días</h1>
+    <div class="datetime-live" id="fechaHoraViva">Cargando reloj...</div>
 
-  <div class="botones">
-    <button class="entrada" id="btnEntrada" disabled onclick="fichar('ENTRADA')">ENTRADA</button>
-    <button class="salida" id="btnSalida" disabled onclick="fichar('SALIDA')">SALIDA</button>
+    <div class="camera-frame" id="marcoCamara">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="canvas"></canvas>
+    </div>
+
+    <!-- Barra de carga minimalista (oculta automáticamente al terminar) -->
+    <div class="loader-wrap" id="loaderBox">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="loader-label">Iniciando terminal...</div>
+    </div>
+
+    <div class="instruction-text" id="textoInstruccion" style="display:none;">
+      Coloca tu cara en el recuadro para continuar
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-fichar btn-entrada" id="btnEntrada" disabled onclick="registrarFichada('ENTRADA')">ENTRADA</button>
+      <button class="btn-fichar btn-salida" id="btnSalida" disabled onclick="registrarFichada('SALIDA')">SALIDA</button>
+    </div>
+
+    <div class="feedback-toast" id="toastMsg"></div>
   </div>
-  <div id="estado"></div>
+
+  <!-- Ventana Modal de Login al tocar la rueda dentada -->
+  <div class="modal-backdrop" id="modalLoginAdmin" onclick="if(event.target===this)cerrarModalAdmin()">
+    <div class="modal-card">
+      <h3>⚙️ Acceso Administrador</h3>
+      <p>Ingresá tus credenciales para administrar el sistema.</p>
+      <input type="text" id="modalUser" placeholder="Usuario">
+      <input type="password" id="modalPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')validarLoginModal()">
+      <div id="modalLoginError" style="color:#dc2626; font-size:12px; min-height:18px;"></div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="cerrarModalAdmin()">Cancelar</button>
+        <button class="btn-modal-login" id="btnModalIngresar" onclick="validarLoginModal()">Ingresar</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwZ7ZxI-z-Xj1O5Id5sKamV6EXTT4__2pvHLCKq6qgd1zzK2o7sdjH6Le6CXbB3_McU5g/exec";
-    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    const MODELOS_URL = "https://justadudewhohacks.github.io/face-api.js/models";
 
-    const video = document.getElementById('camara');
-    const canvas = document.getElementById('canvas');
-    const detectadoDiv = document.getElementById('detectado');
-    const estadoDiv = document.getElementById('estado');
-    const gpsInfoDiv = document.getElementById('gpsInfo');
-    const btnEntrada = document.getElementById('btnEntrada');
-    const btnSalida = document.getElementById('btnSalida');
+    let faceMatcher = null;
+    let estadosEmpleados = {};
+    let empleadoDetectado = null;
+    let ubicacionGPS = "Sin GPS";
+    let enviando = false;
+    let configCache = null;
 
-    let faceMatcher = null, empleadoActual = null, enviando = false;
-    let ubicacionActual = "GPS no disponible", configHorario = null;
-    const estadoPorEmpleado = {};
+    // Reloj y saludo dinámico
+    function actualizarRelojYSaludo() {
+      const ahora = new Date();
+      const h = ahora.getHours();
+      let saludo = "Buenas noches";
+      if (h >= 6 && h < 12) saludo = "Buenos días";
+      else if (h >= 12 && h < 20) saludo = "Buenas tardes";
+      document.getElementById("saludoDia").innerText = saludo;
 
-    function iniciarGPS() {
-      if (!navigator.geolocation) { gpsInfoDiv.innerText = "📍 Sin soporte GPS"; return; }
-      navigator.geolocation.watchPosition(
-        pos => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          ubicacionActual = `https://www.google.com/maps?q=${lat},${lng}`;
-          gpsInfoDiv.style.color = "#81c784";
-          gpsInfoDiv.innerText = `📍 Ubicación fijada (±${Math.round(pos.coords.accuracy)}m)`;
-        },
-        () => {
-          ubicacionActual = "GPS bloqueado";
-          gpsInfoDiv.style.color = "#ff8a80";
-          gpsInfoDiv.innerText = "⚠️ Activá la ubicación en el navegador";
-        },
-        { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
-      );
+      const fechaStr = ahora.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" });
+      const horaStr = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("fechaHoraViva").innerHTML = `${fechaStr} &nbsp;<strong>${horaStr}</strong>`;
+    }
+    setInterval(actualizarRelojYSaludo, 1000);
+    actualizarRelojYSaludo();
+
+    // GPS silencioso en segundo plano (sin mostrar datos técnicos en pantalla)
+    function capturarGPSSilencioso() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        ubicacionGPS = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+      }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
     }
 
-    async function iniciar() {
-      iniciarGPS();
+    function setProgreso(pct) {
+      document.getElementById("progressBar").style.width = pct + "%";
+    }
+
+    async function iniciarSistema() {
       try {
-        await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        capturarGPSSilencioso();
+        setProgreso(25);
 
-        detectadoDiv.innerText = "Descargando rostros...";
-        const resp = await fetch(API_URL);
-        const data = await resp.json();
-        const rostrosBase = data.empleados || [];
-        configHorario = data.config || null;
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        document.getElementById("video").srcObject = stream;
+        setProgreso(50);
 
-        if (rostrosBase.length === 0) {
-          detectadoDiv.style.color = "#ff5252";
-          detectadoDiv.innerText = "No hay empleados activos en Rostros Base";
-          return;
-        }
+        await Promise.all([
+          faceapi.nets.ssdMobilenetv1.loadFromUri(MODELOS_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODELOS_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODELOS_URL)
+        ]);
+        setProgreso(75);
+
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        configCache = data.config || null;
 
         const descriptores = [];
-        for (let i = 0; i < rostrosBase.length; i++) {
-          const item = rostrosBase[i];
-          estadoPorEmpleado[item.nombre] = item.ultimoEstado || "NINGUNO";
-          detectadoDiv.innerText = `Analizando (${i + 1}/${rostrosBase.length}): ${item.nombre}`;
-          const img = await faceapi.fetchImage(item.imagen);
+        for (const emp of (data.empleados || [])) {
+          estadosEmpleados[emp.nombre] = emp.ultimoEstado;
+          const img = await faceapi.fetchImage(emp.imagen);
           const det = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
-          if (det) descriptores.push(new faceapi.LabeledFaceDescriptors(item.nombre, [det.descriptor]));
+          if (det) {
+            descriptores.push(new faceapi.LabeledFaceDescriptors(emp.nombre, [det.descriptor]));
+          }
+        }
+        setProgreso(100);
+
+        if (descriptores.length > 0) {
+          faceMatcher = new faceapi.FaceMatcher(descriptores, 0.52);
         }
 
-        faceMatcher = new faceapi.FaceMatcher(descriptores, 0.55);
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-        video.srcObject = stream;
-        detectadoDiv.innerText = "Mirá a la cámara para identificarte";
-        setInterval(escanearRostro, 900);
+        setTimeout(() => {
+          document.getElementById("loaderBox").style.display = "none";
+          document.getElementById("textoInstruccion").style.display = "block";
+          iniciarDeteccionContinua();
+        }, 300);
+
       } catch (err) {
-        detectadoDiv.style.color = "#ff5252";
-        detectadoDiv.innerText = "Error: " + err.message;
+        document.querySelector(".loader-label").innerText = "Error de conexión. Tocá actualizar arriba a la derecha.";
       }
     }
 
-    function calcularMinutosTardeLocal() {
-      if (!configHorario || !configHorario.dias) return 0;
-      if (configHorario.disposicion === "Flexible" || configHorario.disposicion === "Semanal") return 0;
-      const ahora = new Date();
-      const regla = configHorario.dias[String(ahora.getDay())];
-      if (!regla || !regla.activo) return 0;
+    function iniciarDeteccionContinua() {
+      const video = document.getElementById("video");
+      const marco = document.getElementById("marcoCamara");
+      const txt = document.getElementById("textoInstruccion");
 
-      const bloques = configHorario.disposicion === "Fijo"
-        ? [{ entrada: regla.entrada || "08:00" }]
-        : (regla.turnos || []);
-      if (bloques.length === 0) return 0;
+      setInterval(async () => {
+        if (enviando || !faceMatcher || video.readyState !== 4) return;
 
-      let turnoElegido = bloques[0], menorDist = Infinity;
-      bloques.forEach(t => {
-        const [hh, mm] = t.entrada.split(":").map(Number);
-        const ini = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), hh, mm, 0);
-        const dist = Math.abs(ahora.getTime() - ini.getTime());
-        if (dist < menorDist) { menorDist = dist; turnoElegido = t; }
-      });
+        const det = await faceapi.detectSingleFace(video).withFaceLandmarks().withFaceDescriptor();
+        if (det) {
+          const match = faceMatcher.findBestMatch(det.descriptor);
+          if (match.label !== "unknown") {
+            empleadoDetectado = match.label;
+            marco.classList.add("detected");
+            txt.classList.add("recognized");
+            txt.innerText = empleadoDetectado;
 
-      const [hh, mm] = turnoElegido.entrada.split(":").map(Number);
-      const prog = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), hh, mm, 0);
-      const diff = Math.floor((ahora.getTime() - prog.getTime()) / 60000);
-      const tol = Number(configHorario.toleranciaMin || 10);
-      return diff > tol ? diff : 0;
-    }
-
-    function actualizarBotones(nombre) {
-      const ultimo = estadoPorEmpleado[nombre] || "NINGUNO";
-      btnEntrada.disabled = (ultimo === "ENTRADA");
-      btnSalida.disabled = (ultimo !== "ENTRADA");
-    }
-
-    async function escanearRostro() {
-      if (!faceMatcher || video.paused || video.ended || enviando) return;
-      const det = await faceapi.detectSingleFace(video).withFaceLandmarks().withFaceDescriptor();
-      if (det) {
-        const match = faceMatcher.findBestMatch(det.descriptor);
-        if (match.label !== "unknown") {
-          empleadoActual = match.label;
-          const ultimo = estadoPorEmpleado[empleadoActual] || "NINGUNO";
-          detectadoDiv.style.color = "#4caf50";
-          detectadoDiv.innerText = `Hola, ${empleadoActual}` + (ultimo !== "NINGUNO" ? ` (${ultimo})` : "");
-          actualizarBotones(empleadoActual);
-          return;
+            const ult = estadosEmpleados[empleadoDetectado] || "NINGUNO";
+            document.getElementById("btnEntrada").disabled = (ult === "ENTRADA");
+            document.getElementById("btnSalida").disabled  = (ult !== "ENTRADA");
+            return;
+          }
         }
-      }
-      empleadoActual = null;
-      detectadoDiv.style.color = "#ffd54f";
-      detectadoDiv.innerText = "Rostro no reconocido";
-      btnEntrada.disabled = true;
-      btnSalida.disabled = true;
+
+        empleadoDetectado = null;
+        marco.classList.remove("detected");
+        txt.classList.remove("recognized");
+        txt.innerText = "Coloca tu cara en el recuadro para continuar";
+        document.getElementById("btnEntrada").disabled = true;
+        document.getElementById("btnSalida").disabled  = true;
+      }, 650);
     }
 
-    async function fichar(movimiento) {
-      if (!empleadoActual || enviando || estadoPorEmpleado[empleadoActual] === movimiento) return;
+    async function registrarFichada(tipo) {
+      if (!empleadoDetectado || enviando) return;
       enviando = true;
-      const nombreConfirmado = empleadoActual;
-      btnEntrada.disabled = true;
-      btnSalida.disabled = true;
-      estadoDiv.className = "";
-      estadoDiv.style.color = "#ffd54f";
-      estadoDiv.innerText = "Guardando fichada...";
+      document.getElementById("btnEntrada").disabled = true;
+      document.getElementById("btnSalida").disabled  = true;
+      const toast = document.getElementById("toastMsg");
+      toast.style.color = "#475569";
+      toast.innerText = "Registrando...";
 
-      canvas.width = video.videoWidth || 320;
-      canvas.height = video.videoHeight || 240;
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      const foto = canvas.toDataURL('image/jpeg', 0.7);
-      const minTarde = movimiento === "ENTRADA" ? calcularMinutosTardeLocal() : 0;
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      canvas.width = video.videoWidth || 480;
+      canvas.height = video.videoHeight || 640;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
 
       try {
         await fetch(API_URL, {
@@ -191,30 +431,80 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            empleado: nombreConfirmado,
-            movimiento: movimiento,
-            foto: foto,
-            ubicacion: ubicacionActual
+            empleado: empleadoDetectado,
+            movimiento: tipo,
+            foto: fotoBase64,
+            ubicacion: ubicacionGPS
           })
         });
 
-        estadoPorEmpleado[nombreConfirmado] = movimiento;
-        if (minTarde > 0) {
-          estadoDiv.className = "alerta-tarde";
-          estadoDiv.innerText = `⚠️ ALERTA TARDANZA: ${nombreConfirmado} llegó ${minTarde} min tarde`;
-        } else {
-          estadoDiv.style.color = "#4caf50";
-          estadoDiv.innerText = `OK - ${nombreConfirmado} (${movimiento}) registrado`;
-        }
-      } catch (err) {
-        estadoDiv.style.color = "#ff5252";
-        estadoDiv.innerText = "Error: " + err.message;
+        estadosEmpleados[empleadoDetectado] = tipo;
+        toast.style.color = "#16a34a";
+        toast.innerText = `✓ ${tipo} registrada correctamente`;
+        setTimeout(() => { toast.innerText = ""; }, 3500);
+      } catch (e) {
+        toast.style.color = "#dc2626";
+        toast.innerText = "Error al registrar. Intentá nuevamente.";
+      } finally {
+        enviando = false;
       }
-
-      setTimeout(() => { estadoDiv.className = ""; estadoDiv.innerText = ""; enviando = false; }, 4500);
     }
 
-    iniciar();
+    // --- MODAL DE LOGIN DESDE LA RUEDA DENTADA ---
+    function abrirModalAdmin() {
+      // Si ya hay una sesión activa en esta pestaña, entra directo al panel
+      if (sessionStorage.getItem("kiosco_admin_sesion")) {
+        window.location.href = "admin.html";
+        return;
+      }
+      document.getElementById("modalLoginError").innerText = "";
+      document.getElementById("modalUser").value = "";
+      document.getElementById("modalPass").value = "";
+      document.getElementById("modalLoginAdmin").style.display = "flex";
+      setTimeout(() => document.getElementById("modalUser").focus(), 100);
+    }
+
+    function cerrarModalAdmin() {
+      document.getElementById("modalLoginAdmin").style.display = "none";
+    }
+
+    async function validarLoginModal() {
+      const u = document.getElementById("modalUser").value.trim();
+      const p = document.getElementById("modalPass").value.trim();
+      const err = document.getElementById("modalLoginError");
+      const btn = document.getElementById("btnModalIngresar");
+
+      if (!u || !p) { err.innerText = "Completá usuario y contraseña."; return; }
+      btn.disabled = true;
+      err.style.color = "#64748b";
+      err.innerText = "Verificando...";
+
+      try {
+        if (!configCache) {
+          const r = await fetch(API_URL + "?accion=adminData");
+          const d = await r.json();
+          configCache = d.config;
+        }
+        const usuarios = (configCache && configCache.usuarios) || [];
+        const enc = usuarios.find(x => x.activo !== false && x.usuario === u && x.password === p);
+        const valido = enc || (configCache && u === configCache.adminUser && p === configCache.adminPass);
+
+        if (valido) {
+          sessionStorage.setItem("kiosco_admin_sesion", JSON.stringify({ usuario: u, password: p }));
+          window.location.href = "admin.html";
+        } else {
+          err.style.color = "#dc2626";
+          err.innerText = "Credenciales incorrectas o usuario inactivo.";
+        }
+      } catch (e) {
+        err.style.color = "#dc2626";
+        err.innerText = "Error de conexión con el servidor.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.addEventListener("load", iniciarSistema);
   </script>
 </body>
 </html>
