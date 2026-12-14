@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Administrador - Horarios Cortados y Reportes</title>
+  <title>Panel Administrador - Empleados, Horarios y Reportes</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6f8; color: #333; margin: 0; }
     header { background: #1e293b; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
     header a { color: #93c5fd; text-decoration: none; font-size: 14px; }
-    .container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
     #loginBox { max-width: 380px; margin: 70px auto; }
     input[type="text"], input[type="password"], input[type="number"], input[type="time"], input[type="month"], select {
@@ -18,13 +18,23 @@
     }
     .btn-orange { background: #f97316; color: #fff; border: none; padding: 11px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
     .btn-orange:hover { background: #ea580c; }
+    .btn-blue { background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-red { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-green { background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-outline.active { border-color: #f97316; color: #f97316; background: #fff7ed; font-weight: bold; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; flex-wrap: wrap; }
     .tab-btn { background: none; border: none; padding: 10px 16px; font-size: 15px; font-weight: 600; color: #64748b; cursor: pointer; border-radius: 6px; }
     .tab-btn.active { background: #fff7ed; color: #f97316; border-bottom: 3px solid #f97316; }
+    .subtabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .subtab-btn { padding: 8px 16px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .subtab-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
     .row-form { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
     .row-form label { width: 175px; font-weight: 600; font-size: 14px; color: #475569; }
+    .alta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .form-col { display: flex; flex-direction: column; gap: 12px; }
+    .cam-box { background: #0f172a; border-radius: 10px; padding: 14px; text-align: center; color: #fff; }
+    .cam-box video, .cam-box img { width: 100%; max-width: 280px; border-radius: 8px; border: 2px solid #334155; }
     .dias-pills { display: flex; gap: 6px; }
     .dia-pill { width: 36px; height: 36px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .dia-pill.active { border-color: #f97316; color: #f97316; background: #fff7ed; }
@@ -50,7 +60,7 @@
 </head>
 <body>
   <header>
-    <div><strong>⚙️ Administración de Horarios y Reportes</strong></div>
+    <div><strong>⚙️ Administración de Personal, Horarios y Reportes</strong></div>
     <a href="index.html">← Volver al Quiosco Facial</a>
   </header>
 
@@ -67,13 +77,76 @@
 
   <div id="panelAdmin" class="container" style="display:none;">
     <div class="tabs">
-      <button class="tab-btn active" onclick="verTab('horarios', this)">🕒 Horarios y Turnos</button>
-      <button class="tab-btn" onclick="verTab('tiempo', this)">⏱️ Informe de Tiempo Registrado</button>
+      <button class="tab-btn active" onclick="verTab('empleados', this)">👥 Empleados (Altas / Bajas)</button>
+      <button class="tab-btn" onclick="verTab('horarios', this)">🕒 Horarios y Turnos</button>
+      <button class="tab-btn" onclick="verTab('tiempo', this)">⏱️ Informe de Tiempo</button>
       <button class="tab-btn" onclick="verTab('asistencia', this)">📊 Informe de Asistencia</button>
     </div>
 
-    <!-- TAB 1: HORARIOS CORTADOS O CORRIDOS -->
-    <div id="tab-horarios" class="card">
+    <!-- TAB 0: GESTION DE EMPLEADOS -->
+    <div id="tab-empleados" class="card">
+      <div class="subtabs">
+        <button class="subtab-btn active" onclick="verSubTabEmp('alta', this)">➕ Alta de Empleado</button>
+        <button class="subtab-btn" onclick="verSubTabEmp('baja', this)">📋 Activos y Dados de Baja</button>
+      </div>
+
+      <!-- SUBTAB 1: ALTA -->
+      <div id="subtab-alta">
+        <div class="alta-grid">
+          <div class="form-col">
+            <h4 style="margin:0;">Datos del Nuevo Empleado</h4>
+            <input type="text" id="empNombre" placeholder="Nombre y Apellido (ej: Juan Perez) *">
+            <input type="text" id="empDni" placeholder="DNI / Legajo">
+            <input type="text" id="empCargo" placeholder="Cargo o Sector (ej: Ventas, Taller)">
+            <input type="text" id="empTel" placeholder="Teléfono / WhatsApp">
+            <button class="btn-orange" id="btnGuardarEmp" onclick="registrarNuevoEmpleado()">Guardar Empleado y Habilitar Rostro</button>
+            <div id="altaMsg" style="font-weight:bold; font-size:14px;"></div>
+          </div>
+
+          <div class="cam-box">
+            <p style="margin-top:0; font-size:13px; color:#cbd5e1;">Foto Base para Reconocimiento Facial *</p>
+            <video id="camAlta" autoplay muted playsinline style="display:none; transform:scaleX(-1);"></video>
+            <img id="previewAlta" style="display:none;" />
+            <canvas id="canvasAlta" style="display:none;"></canvas>
+
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+              <button class="btn-blue" onclick="encenderCamaraAlta()">📷 Encender Cámara</button>
+              <button class="btn-orange" id="btnCapturarAlta" style="display:none;" onclick="capturarFotoAlta()">📸 Tomar Foto</button>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:#94a3b8;">
+              O subí una foto frontal desde archivo:<br>
+              <input type="file" accept="image/*" onchange="cargarArchivoFotoAlta(event)" style="margin-top:6px; color:#fff;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: ACTIVOS Y BAJAS -->
+      <div id="subtab-baja" style="display:none;">
+        <h4 style="margin-top:0; color:#166534;">Empleados Activos (Habilitados para fichar)</h4>
+        <div style="overflow-x:auto; margin-bottom:28px;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>DNI</th><th>Cargo</th><th>Teléfono</th><th>Alta</th><th>Foto</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tablaActivosBody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="color:#991b1b;">Empleados Dados de Baja (Deshabilitados)</h4>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>DNI</th><th>Cargo</th><th>Fecha Baja</th><th>Motivo</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tablaBajasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: HORARIOS -->
+    <div id="tab-horarios" class="card" style="display:none;">
       <div class="row-form">
         <label>Nombre del horario</label>
         <input type="text" id="cfgNombre" style="flex:1; max-width:420px; border-color:#f97316;">
@@ -204,7 +277,13 @@
     ];
 
     let appData = null, credUser = "", credPass = "";
+    let fotoAltaBase64 = null, streamAlta = null;
     let chartHoras = null, chartTorta = null, chartTarde = null;
+
+    async function recargarDatosAdmin() {
+      const res = await fetch(API_URL + "?accion=adminData");
+      appData = await res.json();
+    }
 
     async function iniciarSesion() {
       const u = document.getElementById("loginUser").value.trim();
@@ -212,12 +291,12 @@
       document.getElementById("loginMsg").innerText = "Verificando...";
 
       try {
-        const res = await fetch(API_URL + "?accion=adminData");
-        appData = await res.json();
+        await recargarDatosAdmin();
         if (u === appData.config.adminUser && p === appData.config.adminPass) {
           credUser = u; credPass = p;
           document.getElementById("loginBox").style.display = "none";
           document.getElementById("panelAdmin").style.display = "block";
+          renderTablasEmpleados();
           cargarFormularioConfig();
           poblarFiltros();
           renderInformes();
@@ -232,12 +311,195 @@
     function verTab(nombre, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      document.getElementById("tab-empleados").style.display = nombre === "empleados" ? "block" : "none";
       document.getElementById("tab-horarios").style.display = nombre === "horarios" ? "block" : "none";
       document.getElementById("tab-tiempo").style.display = nombre === "tiempo" ? "block" : "none";
       document.getElementById("tab-asistencia").style.display = nombre === "asistencia" ? "block" : "none";
-      if (nombre !== "horarios") renderInformes();
+      if (nombre === "tiempo" || nombre === "asistencia") renderInformes();
     }
 
+    function verSubTabEmp(sub, btn) {
+      document.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("subtab-alta").style.display = sub === "alta" ? "block" : "none";
+      document.getElementById("subtab-baja").style.display = sub === "baja" ? "block" : "none";
+      if (sub === "baja") renderTablasEmpleados();
+    }
+
+    // --- CAMARA Y FOTO PARA ALTA DE EMPLEADO ---
+    async function encenderCamaraAlta() {
+      const video = document.getElementById("camAlta");
+      document.getElementById("previewAlta").style.display = "none";
+      streamAlta = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      video.srcObject = streamAlta;
+      video.style.display = "inline-block";
+      document.getElementById("btnCapturarAlta").style.display = "inline-block";
+    }
+
+    function capturarFotoAlta() {
+      const video = document.getElementById("camAlta");
+      const canvas = document.getElementById("canvasAlta");
+      const escala = 450 / (video.videoWidth || 450);
+      canvas.width = 450;
+      canvas.height = Math.round((video.videoHeight || 340) * escala);
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      fotoAltaBase64 = canvas.toDataURL("image/jpeg", 0.85);
+      const prev = document.getElementById("previewAlta");
+      prev.src = fotoAltaBase64;
+      prev.style.display = "inline-block";
+      video.style.display = "none";
+      document.getElementById("btnCapturarAlta").style.display = "none";
+      if (streamAlta) streamAlta.getTracks().forEach(t => t.stop());
+    }
+
+    function cargarArchivoFotoAlta(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("canvasAlta");
+          const maxW = 450;
+          const escala = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = Math.round(img.width * escala);
+          canvas.height = Math.round(img.height * escala);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoAltaBase64 = canvas.toDataURL("image/jpeg", 0.85);
+
+          const prev = document.getElementById("previewAlta");
+          prev.src = fotoAltaBase64;
+          prev.style.display = "inline-block";
+          document.getElementById("camAlta").style.display = "none";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function registrarNuevoEmpleado() {
+      const nombre = document.getElementById("empNombre").value.trim();
+      const dni = document.getElementById("empDni").value.trim();
+      const cargo = document.getElementById("empCargo").value.trim();
+      const telefono = document.getElementById("empTel").value.trim();
+      const msg = document.getElementById("altaMsg");
+
+      if (!nombre || !fotoAltaBase64) {
+        msg.style.color = "#dc2626";
+        msg.innerText = "Completá el nombre y tomá o subí una foto del rostro.";
+        return;
+      }
+
+      document.getElementById("btnGuardarEmp").disabled = true;
+      msg.style.color = "#d97706";
+      msg.innerText = "Subiendo rostro a Drive y creando legajo...";
+
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          accion: "altaEmpleado",
+          usuario: credUser,
+          password: credPass,
+          empleado: { nombre, dni, cargo, telefono, fotoBase64: fotoAltaBase64 }
+        })
+      });
+
+      document.getElementById("empNombre").value = "";
+      document.getElementById("empDni").value = "";
+      document.getElementById("empCargo").value = "";
+      document.getElementById("empTel").value = "";
+      document.getElementById("previewAlta").style.display = "none";
+      fotoAltaBase64 = null;
+      document.getElementById("btnGuardarEmp").disabled = false;
+
+      msg.style.color = "#16a34a";
+      msg.innerText = "✓ Empleado registrado y habilitado en el quiosco facial.";
+      setTimeout(async () => {
+        await recargarDatosAdmin();
+        renderTablasEmpleados();
+        msg.innerText = "";
+      }, 2500);
+    }
+
+    function renderTablasEmpleados() {
+      const activosBody = document.getElementById("tablaActivosBody");
+      const bajasBody = document.getElementById("tablaBajasBody");
+      activosBody.innerHTML = "";
+      bajasBody.innerHTML = "";
+
+      (appData.empleados || []).forEach(emp => {
+        if (emp.estado === "ACTIVO") {
+          activosBody.innerHTML += `
+            <tr>
+              <td>${emp.id}</td>
+              <td><b>${emp.nombre}</b></td>
+              <td>${emp.dni}</td>
+              <td>${emp.cargo}</td>
+              <td>${emp.telefono}</td>
+              <td>${emp.fechaAlta}</td>
+              <td>${emp.linkFoto ? `<a href="${emp.linkFoto}" target="_blank">🖼️ Ver</a>` : "-"}</td>
+              <td><button class="btn-red" onclick="darDeBaja(${emp.fila}, '${emp.nombre}')">Dar de baja</button></td>
+            </tr>`;
+        } else {
+          bajasBody.innerHTML += `
+            <tr>
+              <td>${emp.id}</td>
+              <td><b>${emp.nombre}</b></td>
+              <td>${emp.dni}</td>
+              <td>${emp.cargo}</td>
+              <td>${emp.fechaBaja}</td>
+              <td>${emp.motivoBaja}</td>
+              <td><button class="btn-green" onclick="reactivarEmpleado(${emp.fila}, '${emp.nombre}')">Reactivar</button></td>
+            </tr>`;
+        }
+      });
+    }
+
+    async function darDeBaja(fila, nombre) {
+      const motivo = prompt(`Motivo de baja para ${nombre}:`, "Renuncia / Fin de contrato");
+      if (motivo === null) return;
+
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          accion: "bajaEmpleado",
+          usuario: credUser,
+          password: credPass,
+          fila: fila,
+          motivo: motivo
+        })
+      });
+      setTimeout(async () => {
+        await recargarDatosAdmin();
+        renderTablasEmpleados();
+      }, 2000);
+    }
+
+    async function reactivarEmpleado(fila, nombre) {
+      if (!confirm(`¿Volver a habilitar a ${nombre} en el sistema de fichaje?`)) return;
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          accion: "reactivarEmpleado",
+          usuario: credUser,
+          password: credPass,
+          fila: fila
+        })
+      });
+      setTimeout(async () => {
+        await recargarDatosAdmin();
+        renderTablasEmpleados();
+      }, 2000);
+    }
+
+    // --- HORARIOS Y TURNOS ---
     function cargarFormularioConfig() {
       const c = appData.config;
       document.getElementById("cfgNombre").value = c.nombreHorario || "Horario Semana";
@@ -266,9 +528,7 @@
         btn.innerText = d.letra;
         btn.onclick = () => {
           regla.activo = !regla.activo;
-          if (regla.activo && regla.turnos.length === 0) {
-            regla.turnos.push({ entrada: "08:00", salida: "12:30" });
-          }
+          if (regla.activo && regla.turnos.length === 0) regla.turnos.push({ entrada: "08:00", salida: "12:30" });
           renderGrillaDias();
         };
         pills.appendChild(btn);
@@ -285,7 +545,7 @@
                 <input type="time" value="${t.entrada}" onchange="appData.config.dias['${d.id}'].turnos[${idx}].entrada=this.value">
                 <span>a</span>
                 <input type="time" value="${t.salida}" onchange="appData.config.dias['${d.id}'].turnos[${idx}].salida=this.value">
-                ${regla.turnos.length > 1 ? `<button class="btn-del-turno" title="Quitar turno" onclick="quitarTurno('${d.id}', ${idx})">✕</button>` : ""}
+                ${regla.turnos.length > 1 ? `<button class="btn-del-turno" onclick="quitarTurno('${d.id}', ${idx})">✕</button>` : ""}
               </div>`;
           });
           htmlTurnos += `<button class="btn-add-turno" onclick="agregarTurno('${d.id}')">+ Agregar turno (horario cortado)</button></div>`;
@@ -352,6 +612,7 @@
       setTimeout(() => document.getElementById("saveMsg").innerText = "", 3000);
     }
 
+    // --- INFORMES ---
     function poblarFiltros() {
       const sel = document.getElementById("filtroEmpTiempo");
       const nombres = [...new Set(appData.registros.map(r => r.empleado))];
