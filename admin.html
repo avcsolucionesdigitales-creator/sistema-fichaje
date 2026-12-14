@@ -13,8 +13,8 @@
     .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 18px; border: 1px solid #e5e7eb; }
     #loginBox { max-width: 380px; margin: 70px auto; }
-    input[type="text"], input[type="password"], input[type="number"], input[type="time"], input[type="date"], input[type="month"], select {
-      padding: 8px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff;
+    input[type="text"], input[type="password"], input[type="number"], input[type="time"], input[type="date"], input[type="month"], input[type="email"], textarea, select {
+      padding: 8px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; font-family: inherit;
     }
     .btn-orange { background: #f97316; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .btn-orange:hover { background: #ea580c; }
@@ -23,29 +23,24 @@
     .btn-green { background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 12px; }
     .btn-outline { background: #fff; border: 1px solid #d1d5db; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-outline.active { border-color: #f97316; color: #f97316; background: #fff7ed; font-weight: bold; }
-    /* Navegación principal */
     .main-nav { display: flex; gap: 6px; background: #fff; padding: 8px 16px; border-bottom: 1px solid #e5e7eb; overflow-x: auto; }
     .nav-btn { background: none; border: none; padding: 9px 14px; font-size: 14px; font-weight: 600; color: #4b5563; cursor: pointer; border-radius: 6px; white-space: nowrap; }
     .nav-btn.active { background: #fff7ed; color: #f97316; border-bottom: 3px solid #f97316; }
-    /* Sub-pestañas */
     .subtabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; flex-wrap: wrap; }
     .subtab-btn { padding: 7px 14px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .subtab-btn.active { background: #f97316; color: #fff; border-color: #f97316; }
-    /* Dashboard Widgets estilo Jibble */
     .dash-layout { display: grid; grid-template-columns: 1fr 270px; gap: 18px; }
     @media (max-width: 860px) { .dash-layout { grid-template-columns: 1fr; } }
     .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .widget-title { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
     .widget-link { color: #f97316; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .widget-link:hover { text-decoration: underline; }
     .sidebar-card { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid #e5e7eb; height: fit-content; }
     .status-pills { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; margin: 12px 0; }
     .status-pill { background: #f9fafb; padding: 8px 4px; border-radius: 6px; border: 1px solid #e5e7eb; }
     .status-pill strong { display: block; font-size: 18px; }
     .status-pill span { font-size: 10px; color: #6b7280; font-weight: 700; }
-    /* Formularios Horarios */
     .row-form { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
-    .row-form label { width: 175px; font-weight: 600; font-size: 13px; color: #374151; }
+    .row-form label { width: 185px; font-weight: 600; font-size: 13px; color: #374151; }
     .dias-pills { display: flex; gap: 6px; }
     .dia-pill { width: 34px; height: 34px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .dia-pill.active { border-color: #f97316; color: #f97316; background: #fff7ed; }
@@ -55,7 +50,6 @@
     .turno-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn-add-turno { background: #fff7ed; color: #f97316; border: 1px dashed #f97316; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; width: fit-content; }
     .copy-link { color: #f97316; font-size: 12px; cursor: pointer; padding-top: 7px; }
-    /* Tablas y KPIs */
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
     .kpi span { font-size: 12px; color: #6b7280; }
@@ -69,6 +63,15 @@
     .alta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
     .cam-box { background: #0f172a; border-radius: 10px; padding: 14px; text-align: center; color: #fff; }
     .cam-box video, .cam-box img { width: 100%; max-width: 260px; border-radius: 8px; }
+    /* Drawer lateral estilo imagen 3 */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 999; display: none; justify-content: flex-end; }
+    .drawer-panel { width: 100%; max-width: 400px; background: #fff; height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
+    .drawer-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .drawer-field label { font-size: 13px; font-weight: 600; color: #374151; }
+    .color-palette { display: grid; grid-template-columns: repeat(6, 34px); gap: 10px; margin-top: 6px; }
+    .color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
+    .color-dot.selected { border-color: #111827; transform: scale(1.1); }
+    .dot-inline { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -77,7 +80,6 @@
     <a href="index.html">← Ir al Quiosco Facial</a>
   </header>
 
-  <!-- LOGIN -->
   <div id="loginBox" class="card">
     <h3 style="margin-top:0;">Acceso Administrador</h3>
     <p style="font-size:12px; color:#6b7280;">Usuario: <b>admin</b> | Contraseña: <b>1234</b></p>
@@ -89,7 +91,6 @@
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
   <div id="appShell" style="display:none;">
     <nav class="main-nav">
       <button class="nav-btn active" id="nav-dashboard" onclick="irSeccion('dashboard')">🏠 Panel de control</button>
@@ -100,22 +101,21 @@
       <button class="nav-btn" id="nav-operacion" onclick="irSeccion('operacion')">🗂️ Actividades y Proyectos</button>
       <button class="nav-btn" id="nav-festivos" onclick="irSeccion('festivos')">🎉 Festivos</button>
       <button class="nav-btn" id="nav-localizaciones" onclick="irSeccion('localizaciones')">📍 Localizaciones</button>
+      <button class="nav-btn" id="nav-ajustes" onclick="irSeccion('ajustes')">⚙️ Ajustes</button>
     </nav>
 
     <div class="container">
 
-      <!-- 1. PANEL DE CONTROL (DASHBOARD CONFIGURABLE) -->
+      <!-- 1. PANEL DE CONTROL -->
       <div id="sec-dashboard" class="seccion">
         <div class="dash-layout">
           <div>
-            <!-- Cabecera Saludo y Reloj -->
             <div class="card" style="text-align:center;">
               <div style="font-size:13px; color:#6b7280;">Hola <b>Administrador</b></div>
               <div id="relojVivo" style="font-size:32px; font-weight:700; margin:6px 0;">00:00:00</div>
               <button class="btn-green" onclick="window.location.href='index.html'">▶ Abrir Quiosco de Entrada / Salida</button>
             </div>
 
-            <!-- Widget 1: Próximos Festivos -->
             <div class="card" id="w-festivos">
               <div class="widget-header">
                 <span class="widget-title">Próximos Festivos</span>
@@ -124,7 +124,6 @@
               <div id="dashFestivosBody" style="font-size:13px; color:#6b7280;">No hay próximos festivos</div>
             </div>
 
-            <!-- Widget 2: Horas Registradas -->
             <div class="card" id="w-horas">
               <div class="widget-header">
                 <span class="widget-title">Horas Registradas (Semana Actual)</span>
@@ -139,7 +138,6 @@
               </div>
             </div>
 
-            <!-- Widget 3: Actividades -->
             <div class="card" id="w-actividades">
               <div class="widget-header">
                 <span class="widget-title">Actividades</span>
@@ -151,7 +149,6 @@
               </div>
             </div>
 
-            <!-- Widget 4: Proyectos -->
             <div class="card" id="w-proyectos">
               <div class="widget-header">
                 <span class="widget-title">Proyectos</span>
@@ -163,7 +160,6 @@
               </div>
             </div>
 
-            <!-- Widget 5: Localizaciones -->
             <div class="card" id="w-localizaciones">
               <div class="widget-header">
                 <span class="widget-title">Localizaciones y Geocerca</span>
@@ -188,7 +184,6 @@
             </div>
           </div>
 
-          <!-- Barra Lateral: ¿Quién está dentro/fuera? -->
           <div class="sidebar-card">
             <div style="font-weight:700; font-size:14px;">¿Quién está dentro/fuera?</div>
             <div id="sideTotalMiembros" style="font-size:12px; color:#6b7280;">0 miembros</div>
@@ -202,12 +197,12 @@
         </div>
       </div>
 
-      <!-- 2. HOJAS DE HORAS (GRILLA SEMANAL) -->
+      <!-- 2. HOJAS DE HORAS -->
       <div id="sec-hojas" class="seccion" style="display:none;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
             <h3 style="margin:0;">Hojas de horas semanales</h3>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <button class="btn-outline" onclick="cambiarSemanaHojas(-7)">◀ Semana anterior</button>
               <span id="rangoSemanaTexto" style="font-weight:600; font-size:13px;"></span>
               <button class="btn-outline" onclick="cambiarSemanaHojas(7)">Semana siguiente ▶</button>
@@ -216,16 +211,14 @@
           </div>
           <div style="overflow-x:auto;">
             <table>
-              <thead>
-                <tr><th>Miembro</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th><th>Total Semana</th></tr>
-              </thead>
+              <thead><tr><th>Miembro</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th><th>Total Semana</th></tr></thead>
               <tbody id="tablaHojasBody"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- 3. INFORMES (SOLAPA UNIFICADA CON SUB-SOLAPAS) -->
+      <!-- 3. INFORMES UNIFICADOS -->
       <div id="sec-informes" class="seccion" style="display:none;">
         <div class="card">
           <div class="subtabs">
@@ -240,7 +233,6 @@
             <input type="month" id="filtroMesInf" onchange="renderInformes()">
           </div>
 
-          <!-- Sub-informe A: Tiempo -->
           <div id="subinf-tiempo">
             <div class="kpis">
               <div class="kpi"><span>Horas Brutas</span><strong id="kpiBrutas">0.0 h</strong></div>
@@ -249,12 +241,11 @@
             </div>
             <div class="charts-grid"><div><canvas id="chartHorasEmp"></canvas></div></div>
             <table>
-              <thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Neto</th><th>Actividad / Proyecto</th><th>Geocerca / Mapa</th><th>Foto</th></tr></thead>
+              <thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Neto</th><th>Actividad / Proyecto (Asignada)</th><th>Geocerca / Mapa</th><th>Foto</th></tr></thead>
               <tbody id="tablaInfTiempo"></tbody>
             </table>
           </div>
 
-          <!-- Sub-informe B: Asistencia -->
           <div id="subinf-asistencia" style="display:none;">
             <div class="kpis">
               <div class="kpi"><span>Entradas Totales</span><strong id="kpiEntradas">0</strong></div>
@@ -274,7 +265,7 @@
         </div>
       </div>
 
-      <!-- 4. HORARIOS DE TRABAJO (4 MODOS DINÁMICOS) -->
+      <!-- 4. HORARIOS DE TRABAJO -->
       <div id="sec-horarios" class="seccion" style="display:none;">
         <div class="card">
           <div class="row-form">
@@ -297,7 +288,6 @@
             <div class="dias-pills" id="diasPills"></div>
           </div>
 
-          <!-- Contenedor dinámico según la disposición elegida -->
           <div id="contenedorDisposicionDinamica" style="margin:16px 0;"></div>
 
           <div class="row-form">
@@ -327,18 +317,12 @@
             </select>
           </div>
 
-          <div class="row-form">
-            <label>Credenciales Admin</label>
-            <input type="text" id="cfgNewUser" placeholder="Usuario">
-            <input type="password" id="cfgNewPass" placeholder="Contraseña">
-          </div>
-
           <button class="btn-orange" onclick="guardarConfiguracion()">Guardar Horario</button>
-          <span id="saveMsg" style="margin-left:12px; font-weight:bold; color:#16a34a;"></span>
+          <span id="saveMsgHorario" style="margin-left:12px; font-weight:bold; color:#16a34a;"></span>
         </div>
       </div>
 
-      <!-- 5. EMPLEADOS (ALTA Y BAJA) -->
+      <!-- 5. EMPLEADOS (CON ASIGNACIÓN PREDEFINIDA DE ACTIVIDAD Y PROYECTO) -->
       <div id="sec-empleados" class="seccion" style="display:none;">
         <div class="card">
           <div class="subtabs">
@@ -348,11 +332,15 @@
 
           <div id="subemp-alta" class="alta-grid">
             <div style="display:flex; flex-direction:column; gap:10px;">
-              <h4 style="margin:0;">Datos del Empleado</h4>
+              <h4 style="margin:0;">Datos y Asignación Predefinida</h4>
               <input type="text" id="empNombre" placeholder="Nombre y Apellido *">
               <input type="text" id="empDni" placeholder="DNI / Legajo">
               <input type="text" id="empCargo" placeholder="Cargo o Sector">
               <input type="text" id="empTel" placeholder="Teléfono">
+              <label style="font-size:12px; font-weight:600; color:#4b5563;">Actividad predeterminada del empleado:</label>
+              <select id="empActividadSel"></select>
+              <label style="font-size:12px; font-weight:600; color:#4b5563;">Proyecto predeterminado del empleado:</label>
+              <select id="empProyectoSel"></select>
               <button class="btn-orange" id="btnGuardarEmp" onclick="registrarNuevoEmpleado()">Guardar Empleado y Habilitar Rostro</button>
               <div id="altaMsg" style="font-weight:bold; font-size:13px;"></div>
             </div>
@@ -372,7 +360,7 @@
           <div id="subemp-baja" style="display:none;">
             <h4 style="color:#166534; margin-top:0;">Empleados Activos</h4>
             <table style="margin-bottom:24px;">
-              <thead><tr><th>ID</th><th>Nombre</th><th>DNI</th><th>Cargo</th><th>Teléfono</th><th>Alta</th><th>Foto</th><th>Acción</th></tr></thead>
+              <thead><tr><th>ID</th><th>Nombre</th><th>DNI</th><th>Cargo</th><th>Actividad / Proyecto</th><th>Alta</th><th>Foto</th><th>Acción</th></tr></thead>
               <tbody id="tablaActivosBody"></tbody>
             </table>
             <h4 style="color:#991b1b;">Empleados Dados de Baja</h4>
@@ -384,23 +372,20 @@
         </div>
       </div>
 
-      <!-- 6. ACTIVIDADES, PROYECTOS Y CLIENTES -->
+      <!-- 6. ACTIVIDADES, PROYECTOS Y CLIENTES (CON DRAWER LATERAL) -->
       <div id="sec-operacion" class="seccion" style="display:none;">
         <div class="card">
-          <div class="subtabs">
-            <button class="subtab-btn active" id="subop-btn-actividades" onclick="verSubOp('actividades', this)">Actividades</button>
-            <button class="subtab-btn" id="subop-btn-proyectos" onclick="verSubOp('proyectos', this)">Proyectos</button>
-            <button class="subtab-btn" id="subop-btn-clientes" onclick="verSubOp('clientes', this)">Clientes</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div class="subtabs" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+              <button class="subtab-btn active" id="subop-btn-actividades" onclick="verSubOp('actividades', this)">Actividades</button>
+              <button class="subtab-btn" id="subop-btn-proyectos" onclick="verSubOp('proyectos', this)">Proyectos</button>
+              <button class="subtab-btn" id="subop-btn-clientes" onclick="verSubOp('clientes', this)">Clientes</button>
+            </div>
+            <button class="btn-orange" id="btnAbrirDrawerAct" onclick="abrirDrawerActividad()">Añadir actividad</button>
           </div>
 
           <div id="subop-actividades">
-            <div class="row-form">
-              <input type="text" id="newActNom" placeholder="Nombre actividad (ej: Trabajo Técnico)">
-              <input type="text" id="newActCod" placeholder="Código (ej: TT-1)" style="width:120px;">
-              <input type="text" id="newActDesc" placeholder="Descripción">
-              <button class="btn-orange" onclick="agregarActividad()">+ Añadir actividad</button>
-            </div>
-            <table><thead><tr><th>Actividad</th><th>Código</th><th>Descripción</th><th>Acción</th></tr></thead><tbody id="tablaActBody"></tbody></table>
+            <table><thead><tr><th>Actividad</th><th>Código</th><th>Grupo</th><th>Descripción</th><th>Acción</th></tr></thead><tbody id="tablaActBody"></tbody></table>
           </div>
 
           <div id="subop-proyectos" style="display:none;">
@@ -424,32 +409,30 @@
         </div>
       </div>
 
-      <!-- 7. FESTIVOS (PANTALLA FIESTAS) -->
+      <!-- 7. FESTIVOS -->
       <div id="sec-festivos" class="seccion" style="display:none;">
         <div class="card">
           <h3 style="margin-top:0;">Calendario de Días Festivos</h3>
-          <p style="font-size:13px; color:#6b7280;">En los días marcados como festivos no se contabilizan tardanzas por llegada tarde.</p>
           <div class="row-form">
             <input type="date" id="newFestFecha">
-            <input type="text" id="newFestNombre" placeholder="Nombre del feriado (ej: Día del Trabajador)">
+            <input type="text" id="newFestNombre" placeholder="Nombre del feriado">
             <button class="btn-orange" onclick="agregarFestivo()">+ Añadir festivo</button>
           </div>
           <table><thead><tr><th>Fecha</th><th>Festivo</th><th>Acción</th></tr></thead><tbody id="tablaFestivosBody"></tbody></table>
         </div>
       </div>
 
-      <!-- 8. LOCALIZACIONES Y GEOCERCAS -->
+      <!-- 8. LOCALIZACIONES -->
       <div id="sec-localizaciones" class="seccion" style="display:none;">
         <div class="card">
           <h3 style="margin-top:0;">Localizaciones y Geocercas</h3>
-          <p style="font-size:13px; color:#6b7280;">Definí las coordenadas de tus sedes y el radio permitido. Si alguien ficha fuera de ese radio, el sistema lo marca como <b>⚠️ FUERA DE GEOCERCA</b>.</p>
           <div class="row-form">
-            <input type="text" id="newLocNom" placeholder="Nombre sede (ej: Difusora Castex)">
+            <input type="text" id="newLocNom" placeholder="Nombre sede">
             <input type="text" id="newLocDir" placeholder="Dirección">
-            <input type="text" id="newLocLat" placeholder="Latitud (ej: -35.9152)" style="width:150px;">
-            <input type="text" id="newLocLng" placeholder="Longitud (ej: -64.2941)" style="width:150px;">
-            <input type="number" id="newLocRadio" value="150" placeholder="Radio m" style="width:100px;">
-            <button class="btn-blue" onclick="usarMiUbicacionSede()">📍 Usar mi GPS actual</button>
+            <input type="text" id="newLocLat" placeholder="Latitud" style="width:140px;">
+            <input type="text" id="newLocLng" placeholder="Longitud" style="width:140px;">
+            <input type="number" id="newLocRadio" value="150" placeholder="Radio m" style="width:95px;">
+            <button class="btn-blue" onclick="usarMiUbicacionSede()">📍 Usar mi GPS</button>
             <button class="btn-orange" onclick="agregarLocalizacion()">+ Guardar sede</button>
           </div>
           <div id="mapaLocalizacionEmbed" style="margin:14px 0;"></div>
@@ -457,6 +440,126 @@
         </div>
       </div>
 
+      <!-- 9. AJUSTES Y CONFIGURACIÓN (CREDENCIALES + ENVÍO AUTOMÁTICO DE INFORMES POR MAIL) -->
+      <div id="sec-ajustes" class="seccion" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">🔐 Seguridad y Credenciales de Administrador</h3>
+          <div class="row-form">
+            <label>Usuario administrador</label>
+            <input type="text" id="cfgNewUser" placeholder="Usuario">
+          </div>
+          <div class="row-form">
+            <label>Contraseña administrador</label>
+            <input type="password" id="cfgNewPass" placeholder="Contraseña">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📧 Envío Programado de Informes por Correo</h3>
+          <div class="row-form">
+            <label>Estado del envío automático</label>
+            <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailActivo"> Activar envío automático programado</label>
+          </div>
+
+          <div class="row-form">
+            <label>Frecuencia de envío</label>
+            <select id="mailFrecuencia" onchange="toggleCadaDiasInput()">
+              <option value="diario">Diaria (todos los días)</option>
+              <option value="semanal">Semanal (todos los lunes)</option>
+              <option value="cada_x_dias">Cada determinada cantidad de días</option>
+              <option value="mensual">Mensualmente (el día 1 de cada mes)</option>
+            </select>
+            <span id="boxCadaDias" style="display:none;">
+              Cada <input type="number" id="mailCadaDias" min="1" max="90" value="3" style="width:70px;"> días
+            </span>
+          </div>
+
+          <div class="row-form">
+            <label>Hora aproximada de envío</label>
+            <select id="mailHoraEnvio">
+              <option value="7">07:00 hs</option>
+              <option value="8">08:00 hs</option>
+              <option value="9">09:00 hs</option>
+              <option value="13">13:00 hs</option>
+              <option value="18">18:00 hs</option>
+              <option value="20">20:00 hs</option>
+            </select>
+          </div>
+
+          <div class="row-form" style="align-items:flex-start;">
+            <label>Opciones de informes a enviar</label>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncTiempo"> ⏱️ Informe de Tiempo Registrado (Horas Brutas y Netas)</label>
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncAsistencia"> 📊 Informe de Asistencia y Puntualidad (Tardanzas y Geocerca)</label>
+              <label style="width:auto; font-weight:normal;"><input type="checkbox" id="mailIncHojas"> 📅 Planilla adjunta CSV / Excel de Hojas de Horas</label>
+            </div>
+          </div>
+
+          <div class="row-form" style="align-items:flex-start;">
+            <label>Destinatarios (hasta 3 correos)</label>
+            <div style="display:flex; flex-direction:column; gap:8px; flex:1; max-width:360px;">
+              <input type="email" id="mailDest1" placeholder="Correo principal (ej: gerencia@empresa.com)">
+              <input type="email" id="mailDest2" placeholder="Segundo correo (opcional)">
+              <input type="email" id="mailDest3" placeholder="Tercer correo (opcional)">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+            <button class="btn-orange" onclick="guardarConfiguracion()">Guardar Ajustes y Programación</button>
+            <button class="btn-blue" onclick="probarEnvioInformeAhora()">📤 Enviar informe ahora (prueba)</button>
+            <span id="saveMsgAjustes" style="font-weight:bold; color:#16a34a;"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL: AÑADIR NUEVA ACTIVIDAD (IDÉNTICO A IMAGEN 3) -->
+  <div id="drawerActividad" class="drawer-backdrop" onclick="if(event.target===this)cerrarDrawerActividad()">
+    <div class="drawer-panel">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h3 style="margin:0;">Añadir nueva actividad</h3>
+          <button onclick="cerrarDrawerActividad()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#6b7280;">✕</button>
+        </div>
+
+        <div class="drawer-field">
+          <label>Nombre de la actividad</label>
+          <input type="text" id="drwActNombre" placeholder="Nombra una actividad">
+        </div>
+
+        <div class="drawer-field">
+          <label>Código de actividad</label>
+          <input type="text" id="drwActCodigo" placeholder="Opcional (ej: TA-2)">
+        </div>
+
+        <div class="drawer-field">
+          <label>Asignados de grupo</label>
+          <select id="drwActGrupo">
+            <option value="Todos">Todos los miembros</option>
+            <option value="Administración">Administración</option>
+            <option value="Técnico">Técnico / Soporte</option>
+            <option value="Ventas">Ventas / Atención</option>
+          </select>
+          <span style="font-size:11px; color:#6b7280;">Los miembros del grupo sólo podrán ver las Actividades asignadas a ellos.</span>
+        </div>
+
+        <div class="drawer-field">
+          <label>Descripción</label>
+          <textarea id="drwActDesc" rows="3" placeholder="Descripción opcional"></textarea>
+        </div>
+
+        <div class="drawer-field">
+          <label>Color</label>
+          <div class="color-palette" id="drwColorPalette"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:16px; border-top:1px solid #e5e7eb;">
+        <button class="btn-outline" onclick="cerrarDrawerActividad()">Cancelar</button>
+        <button class="btn-orange" onclick="guardarActividadDesdeDrawer()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -471,10 +574,16 @@
       { id: "6", letra: "S", nombre: "sábado" },
       { id: "0", letra: "D", nombre: "domingo" }
     ];
+    const COLORES_ACTIVIDAD = [
+      "#c0ca33", "#8bc34a", "#ffd54f", "#ff8a65", "#d81b60", "#e040fb",
+      "#7c4dff", "#448aff", "#795548", "#a1887f", "#bcaaa4", "#4caf50",
+      "#d500f9", "#80deea", "#64b5f6"
+    ];
 
     let appData = null, credUser = "", credPass = "";
     let fotoAltaBase64 = null, streamAlta = null;
     let offsetSemanaHojas = 0;
+    let colorActividadSeleccionado = "#795548";
     let charts = {};
 
     setInterval(() => {
@@ -513,6 +622,7 @@
       poblarFiltrosInformes();
       renderInformes();
       renderTablasEmpleados();
+      poblarSelectoresEmpleadoAlta();
       renderOperacion();
       renderFestivos();
       renderLocalizaciones();
@@ -530,6 +640,46 @@
       }
     }
 
+    // --- DRAWER AÑADIR ACTIVIDAD ---
+    function abrirDrawerActividad() {
+      document.getElementById("drwActNombre").value = "";
+      document.getElementById("drwActCodigo").value = "";
+      document.getElementById("drwActDesc").value = "";
+      const pal = document.getElementById("drwColorPalette");
+      pal.innerHTML = "";
+      COLORES_ACTIVIDAD.forEach(hex => {
+        const dot = document.createElement("div");
+        dot.className = "color-dot" + (hex === colorActividadSeleccionado ? " selected" : "");
+        dot.style.background = hex;
+        dot.onclick = () => {
+          colorActividadSeleccionado = hex;
+          document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("selected"));
+          dot.classList.add("selected");
+        };
+        pal.appendChild(dot);
+      });
+      document.getElementById("drawerActividad").style.display = "flex";
+    }
+
+    function cerrarDrawerActividad() {
+      document.getElementById("drawerActividad").style.display = "none";
+    }
+
+    function guardarActividadDesdeDrawer() {
+      const nombre = document.getElementById("drwActNombre").value.trim();
+      const codigo = document.getElementById("drwActCodigo").value.trim();
+      const grupo = document.getElementById("drwActGrupo").value;
+      const desc = document.getElementById("drwActDesc").value.trim();
+      if (!nombre) { alert("Ingresá el nombre de la actividad."); return; }
+
+      appData.config.actividades.push({ nombre, codigo, grupo, desc, color: colorActividadSeleccionado });
+      cerrarDrawerActividad();
+      guardarConfiguracion();
+      renderOperacion();
+      renderDashboard();
+      poblarSelectoresEmpleadoAlta();
+    }
+
     // --- DASHBOARD ---
     function renderDashboard() {
       const w = appData.config.widgets || {};
@@ -538,13 +688,11 @@
         document.getElementById("chk-w-" + k).checked = (w[k] !== false);
       });
 
-      // Festivos
       const fests = appData.config.festivos || [];
       document.getElementById("dashFestivosBody").innerHTML = fests.length
         ? fests.slice(0, 3).map(f => `<div>📅 <b>${f.fecha}</b> — ${f.nombre}</div>`).join("")
         : "No hay próximos festivos";
 
-      // Sidebar ¿Quién está dentro/fuera?
       const activos = (appData.empleados || []).filter(e => e.estado === "ACTIVO");
       let dentro = 0, fuera = 0;
       const listaSide = document.getElementById("listaEstadoVivo");
@@ -562,24 +710,18 @@
       document.getElementById("cntDentro").innerText = dentro;
       document.getElementById("cntFuera").innerText = fuera;
 
-      // Actividades y Proyectos resumen
-      document.getElementById("dashActLista").innerHTML = (appData.config.actividades || []).map(a => `<div>• <b>${a.nombre}</b> (${a.codigo})</div>`).join("");
+      document.getElementById("dashActLista").innerHTML = (appData.config.actividades || []).map(a => `<div><span class="dot-inline" style="background:${a.color || '#795548'}"></span><b>${a.nombre}</b> (${a.codigo || '-'})</div>`).join("");
       document.getElementById("dashProyLista").innerHTML = (appData.config.proyectos || []).map(p => `<div>• <b>${p.nombre}</b> (${p.cliente})</div>`).join("");
 
-      // Mapa Sede Principal
       const loc0 = (appData.config.localizaciones || [])[0];
       if (loc0 && loc0.lat && loc0.lng) {
         document.getElementById("dashLocMapa").innerHTML = `<iframe width="100%" height="180" style="border:0; border-radius:8px;" src="https://maps.google.com/maps?q=${loc0.lat},${loc0.lng}&z=15&output=embed"></iframe>`;
       }
 
-      // Gráficos Dashboard
       if (charts.dashSem) charts.dashSem.destroy();
       charts.dashSem = new Chart(document.getElementById("chartDashSemana"), {
         type: "bar",
-        data: {
-          labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
-          datasets: [{ label: "Horas", data: calcularHorasPorDiaSemana(0), backgroundColor: "#22c55e" }]
-        },
+        data: { labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], datasets: [{ label: "Horas", data: calcularHorasPorDiaSemana(0), backgroundColor: "#22c55e" }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
@@ -591,7 +733,7 @@
         type: "doughnut",
         data: {
           labels: (appData.config.actividades || []).map(a => a.nombre),
-          datasets: [{ data: (appData.config.actividades || []).map(() => 1), backgroundColor: ["#795548", "#2196f3", "#f97316"] }]
+          datasets: [{ data: (appData.config.actividades || []).map(() => 1), backgroundColor: (appData.config.actividades || []).map(a => a.color || "#795548") }]
         },
         options: { plugins: { legend: { display: false } } }
       });
@@ -620,12 +762,11 @@
       });
     }
 
-    // --- HOJAS DE HORAS SEMANALES ---
+    // --- HOJAS DE HORAS ---
     function obtenerLunesSemana(offsetDias) {
       const hoy = new Date();
       const dia = hoy.getDay() === 0 ? 7 : hoy.getDay();
-      const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dia + 1 + offsetDias);
-      return lunes;
+      return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dia + 1 + offsetDias);
     }
 
     function calcularHorasPorDiaSemana(offsetDias) {
@@ -634,21 +775,15 @@
       const regs = [...appData.registros].sort((a, b) => a.timestamp - b.timestamp);
       for (let i = 0; i < regs.length; i++) {
         if (regs[i].movimiento === "ENTRADA" && regs[i + 1] && regs[i + 1].movimiento === "SALIDA" && regs[i].empleado === regs[i + 1].empleado) {
-          const d = new Date(regs[i].timestamp);
-          const diffDias = Math.floor((d - lunes) / 86400000);
-          if (diffDias >= 0 && diffDias < 7) {
-            res[diffDias] += Number(((regs[i + 1].timestamp - regs[i].timestamp) / 3600000).toFixed(2));
-          }
+          const diffDias = Math.floor((new Date(regs[i].timestamp) - lunes) / 86400000);
+          if (diffDias >= 0 && diffDias < 7) res[diffDias] += Number(((regs[i + 1].timestamp - regs[i].timestamp) / 3600000).toFixed(2));
           i++;
         }
       }
       return res;
     }
 
-    function cambiarSemanaHojas(delta) {
-      offsetSemanaHojas += delta;
-      renderHojasHoras();
-    }
+    function cambiarSemanaHojas(delta) { offsetSemanaHojas += delta; renderHojasHoras(); }
 
     function renderHojasHoras() {
       const lunes = obtenerLunesSemana(offsetSemanaHojas);
@@ -664,17 +799,13 @@
         const regs = appData.registros.filter(r => r.empleado === emp).sort((a, b) => a.timestamp - b.timestamp);
         for (let i = 0; i < regs.length; i++) {
           if (regs[i].movimiento === "ENTRADA" && regs[i + 1] && regs[i + 1].movimiento === "SALIDA") {
-            const d = new Date(regs[i].timestamp);
-            const diffDias = Math.floor((d - lunes) / 86400000);
-            if (diffDias >= 0 && diffDias < 7) {
-              horasDia[diffDias] += (regs[i + 1].timestamp - regs[i].timestamp) / 3600000;
-            }
+            const diffDias = Math.floor((new Date(regs[i].timestamp) - lunes) / 86400000);
+            if (diffDias >= 0 && diffDias < 7) horasDia[diffDias] += (regs[i + 1].timestamp - regs[i].timestamp) / 3600000;
             i++;
           }
         }
         const total = horasDia.reduce((a, b) => a + b, 0);
-        const celdas = horasDia.map(h => `<td>${h > 0 ? h.toFixed(1) + "h" : "-"}</td>`).join("");
-        tbody.innerHTML += `<tr><td><b>${emp}</b></td>${celdas}<td><b>${total.toFixed(1)}h</b></td></tr>`;
+        tbody.innerHTML += `<tr><td><b>${emp}</b></td>${horasDia.map(h => `<td>${h > 0 ? h.toFixed(1) + "h" : "-"}</td>`).join("")}<td><b>${total.toFixed(1)}h</b></td></tr>`;
       });
     }
 
@@ -683,14 +814,13 @@
       document.querySelectorAll("#tablaHojasBody tr").forEach(tr => {
         csv += [...tr.children].map(td => td.innerText).join(",") + "\n";
       });
-      const blob = new Blob([csv], { type: "text/csv" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
       a.download = "hoja_horas.csv";
       a.click();
     }
 
-    // --- HORARIOS DINÁMICOS (FIJO / CORTADO / FLEXIBLE / SEMANAL) ---
+    // --- CONFIGURACIÓN GENERAL Y AJUSTES ---
     function cargarFormularioConfig() {
       const c = appData.config;
       document.getElementById("cfgNombre").value = c.nombreHorario || "Horario Semana";
@@ -700,16 +830,35 @@
       document.getElementById("cfgRecesoRem").value = String(c.recesoRemunerado);
       document.getElementById("cfgIncluirAntes").checked = !!c.incluirAntesInicio;
       document.getElementById("cfgDividirMedianoche").value = c.dividirMedianoche || "00:00";
+
+      // Solapa Ajustes (Credenciales + Envío de Informes)
       document.getElementById("cfgNewUser").value = c.adminUser;
       document.getElementById("cfgNewPass").value = c.adminPass;
+      const env = c.envioInformes || {};
+      document.getElementById("mailActivo").checked = !!env.activo;
+      document.getElementById("mailFrecuencia").value = env.frecuencia || "semanal";
+      document.getElementById("mailCadaDias").value = env.cadaDias || 3;
+      document.getElementById("mailHoraEnvio").value = String(env.horaEnvio || 8);
+      document.getElementById("mailIncTiempo").checked = env.incluirTiempo !== false;
+      document.getElementById("mailIncAsistencia").checked = env.incluirAsistencia !== false;
+      document.getElementById("mailIncHojas").checked = env.incluirHojas !== false;
+      const mails = env.mails || ["", "", ""];
+      document.getElementById("mailDest1").value = mails[0] || "";
+      document.getElementById("mailDest2").value = mails[1] || "";
+      document.getElementById("mailDest3").value = mails[2] || "";
+      toggleCadaDiasInput();
+
       cambiarDisposicion(c.disposicion || "Cortado");
+    }
+
+    function toggleCadaDiasInput() {
+      const f = document.getElementById("mailFrecuencia").value;
+      document.getElementById("boxCadaDias").style.display = f === "cada_x_dias" ? "inline-block" : "none";
     }
 
     function cambiarDisposicion(tipo) {
       appData.config.disposicion = tipo;
-      ["Fijo", "Cortado", "Flexible", "Semanal"].forEach(d => {
-        document.getElementById("disp-" + d).classList.toggle("active", d === tipo);
-      });
+      ["Fijo", "Cortado", "Flexible", "Semanal"].forEach(d => document.getElementById("disp-" + d).classList.toggle("active", d === tipo));
       renderDisposicionDinamica();
     }
 
@@ -717,8 +866,7 @@
       const tipo = appData.config.disposicion;
       const pills = document.getElementById("diasPills");
       const cont = document.getElementById("contenedorDisposicionDinamica");
-      pills.innerHTML = "";
-      cont.innerHTML = "";
+      pills.innerHTML = ""; cont.innerHTML = "";
 
       NOMBRES_DIAS.forEach(d => {
         const regla = appData.config.dias[d.id];
@@ -729,35 +877,26 @@
         pills.appendChild(btn);
       });
 
-      // MODO 4: SEMANAL (Bolsa única de horas en la semana)
       if (tipo === "Semanal") {
-        cont.innerHTML = `
-          <div class="row-form">
-            <label>Horas semanales objetivo</label>
-            <input type="number" id="cfgHorasSem" value="${appData.config.horasSemanales ?? 44}" min="1" max="80" style="width:80px;"> <span>h</span>
-            <input type="number" id="cfgMinSem" value="${appData.config.minutosSemanales ?? 0}" min="0" max="59" style="width:80px;"> <span>m</span>
-          </div>`;
+        cont.innerHTML = `<div class="row-form"><label>Horas semanales objetivo</label>
+          <input type="number" id="cfgHorasSem" value="${appData.config.horasSemanales ?? 44}" min="1" max="80" style="width:80px;"> <span>h</span>
+          <input type="number" id="cfgMinSem" value="${appData.config.minutosSemanales ?? 0}" min="0" max="59" style="width:80px;"> <span>m</span></div>`;
         return;
       }
 
-      // MODOS 1, 2 Y 3: POR DÍA DE LA SEMANA
       NOMBRES_DIAS.forEach(d => {
         const regla = appData.config.dias[d.id];
         const fila = document.createElement("div");
         fila.className = "dia-fila";
-
         if (!regla.activo) {
           fila.innerHTML = `<span class="dia-nombre">${d.nombre}</span><span style="color:#9ca3af; font-style:italic; padding-top:7px;">Día de descanso</span>`;
         } else if (tipo === "Fijo") {
-          fila.innerHTML = `
-            <span class="dia-nombre">${d.nombre}</span>
-            <input type="time" value="${regla.entrada || '08:00'}" onchange="appData.config.dias['${d.id}'].entrada=this.value">
-            <span>a</span>
+          fila.innerHTML = `<span class="dia-nombre">${d.nombre}</span>
+            <input type="time" value="${regla.entrada || '08:00'}" onchange="appData.config.dias['${d.id}'].entrada=this.value"> <span>a</span>
             <input type="time" value="${regla.salida || '20:00'}" onchange="appData.config.dias['${d.id}'].salida=this.value">
             <a class="copy-link" onclick="copiarDiaATodos('${d.id}')">📋 Copiar a todos</a>`;
         } else if (tipo === "Flexible") {
-          fila.innerHTML = `
-            <span class="dia-nombre">${d.nombre}</span>
+          fila.innerHTML = `<span class="dia-nombre">${d.nombre}</span>
             <input type="number" value="${regla.horasFlex ?? 8}" min="0" max="24" style="width:70px;" onchange="appData.config.dias['${d.id}'].horasFlex=Number(this.value)"> <span>h</span>
             <input type="number" value="${regla.minFlex ?? 0}" min="0" max="59" style="width:70px;" onchange="appData.config.dias['${d.id}'].minFlex=Number(this.value)"> <span>m</span>
             <a class="copy-link" onclick="copiarDiaATodos('${d.id}')">📋 Copiar a todos</a>`;
@@ -765,13 +904,10 @@
           if (!regla.turnos || regla.turnos.length === 0) regla.turnos = [{ entrada: "08:00", salida: "12:30" }];
           let html = `<span class="dia-nombre">${d.nombre}</span><div class="turnos-col">`;
           regla.turnos.forEach((t, idx) => {
-            html += `<div class="turno-item">
-              <span style="font-size:12px; color:#6b7280;">Turno ${idx + 1}:</span>
-              <input type="time" value="${t.entrada}" onchange="appData.config.dias['${d.id}'].turnos[${idx}].entrada=this.value">
-              <span>a</span>
+            html += `<div class="turno-item"><span style="font-size:12px; color:#6b7280;">Turno ${idx + 1}:</span>
+              <input type="time" value="${t.entrada}" onchange="appData.config.dias['${d.id}'].turnos[${idx}].entrada=this.value"> <span>a</span>
               <input type="time" value="${t.salida}" onchange="appData.config.dias['${d.id}'].turnos[${idx}].salida=this.value">
-              ${regla.turnos.length > 1 ? `<button class="btn-red" onclick="appData.config.dias['${d.id}'].turnos.splice(${idx},1);renderDisposicionDinamica()">✕</button>` : ""}
-            </div>`;
+              ${regla.turnos.length > 1 ? `<button class="btn-red" onclick="appData.config.dias['${d.id}'].turnos.splice(${idx},1);renderDisposicionDinamica()">✕</button>` : ""}</div>`;
           });
           html += `<button class="btn-add-turno" onclick="appData.config.dias['${d.id}'].turnos.push({entrada:'16:30',salida:'20:00'});renderDisposicionDinamica()">+ Agregar turno</button></div>`;
           html += `<a class="copy-link" onclick="copiarDiaATodos('${d.id}')">📋 Copiar a todos</a>`;
@@ -808,20 +944,50 @@
         c.horasSemanales = Number(document.getElementById("cfgHorasSem").value);
         c.minutosSemanales = Number(document.getElementById("cfgMinSem").value);
       }
+
+      // Credenciales y programación de correo desde Ajustes
       c.adminUser = document.getElementById("cfgNewUser").value.trim() || credUser;
       c.adminPass = document.getElementById("cfgNewPass").value.trim() || credPass;
+      c.envioInformes = {
+        activo: document.getElementById("mailActivo").checked,
+        frecuencia: document.getElementById("mailFrecuencia").value,
+        cadaDias: Number(document.getElementById("mailCadaDias").value || 3),
+        horaEnvio: Number(document.getElementById("mailHoraEnvio").value || 8),
+        incluirTiempo: document.getElementById("mailIncTiempo").checked,
+        incluirAsistencia: document.getElementById("mailIncAsistencia").checked,
+        incluirHojas: document.getElementById("mailIncHojas").checked,
+        mails: [
+          document.getElementById("mailDest1").value.trim(),
+          document.getElementById("mailDest2").value.trim(),
+          document.getElementById("mailDest3").value.trim()
+        ],
+        ultimoEnvioISO: (c.envioInformes && c.envioInformes.ultimoEnvioISO) ? c.envioInformes.ultimoEnvioISO : ""
+      };
 
-      document.getElementById("saveMsg").innerText = "Guardando...";
       await fetch(API_URL, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ accion: "guardarConfig", usuario: credUser, password: credPass, nuevaConfig: c })
       });
       credUser = c.adminUser; credPass = c.adminPass;
-      document.getElementById("saveMsg").innerText = "✓ Guardado";
-      setTimeout(() => document.getElementById("saveMsg").innerText = "", 3000);
+      ["saveMsgHorario", "saveMsgAjustes"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerText = "✓ Guardado"; setTimeout(() => el.innerText = "", 3000); }
+      });
     }
 
-    // --- INFORMES UNIFICADOS ---
+    async function probarEnvioInformeAhora() {
+      await guardarConfiguracion();
+      const msg = document.getElementById("saveMsgAjustes");
+      msg.innerText = "Enviando informe por correo...";
+      await fetch(API_URL, {
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "enviarInformeAhora", usuario: credUser, password: credPass })
+      });
+      msg.innerText = "✓ Informe enviado a los correos configurados";
+      setTimeout(() => msg.innerText = "", 4000);
+    }
+
+    // --- INFORMES ---
     function verSubInforme(sub, btn) {
       document.querySelectorAll("#sec-informes .subtab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -912,7 +1078,14 @@
       });
     }
 
-    // --- EMPLEADOS (ALTA / BAJA) ---
+    // --- EMPLEADOS ---
+    function poblarSelectoresEmpleadoAlta() {
+      const selA = document.getElementById("empActividadSel");
+      const selP = document.getElementById("empProyectoSel");
+      selA.innerHTML = (appData.config.actividades || []).map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join("");
+      selP.innerHTML = (appData.config.proyectos || []).map(p => `<option value="${p.nombre}">${p.nombre}</option>`).join("");
+    }
+
     function verSubEmp(sub, btn) {
       document.querySelectorAll("#sec-empleados .subtab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -965,13 +1138,15 @@
       const dni = document.getElementById("empDni").value.trim();
       const cargo = document.getElementById("empCargo").value.trim();
       const telefono = document.getElementById("empTel").value.trim();
+      const actividad = document.getElementById("empActividadSel").value;
+      const proyecto = document.getElementById("empProyectoSel").value;
       if (!nombre || !fotoAltaBase64) { alert("Completá el nombre y la foto."); return; }
 
       document.getElementById("btnGuardarEmp").disabled = true;
       document.getElementById("altaMsg").innerText = "Guardando...";
       await fetch(API_URL, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ accion: "altaEmpleado", usuario: credUser, password: credPass, empleado: { nombre, dni, cargo, telefono, fotoBase64: fotoAltaBase64 } })
+        body: JSON.stringify({ accion: "altaEmpleado", usuario: credUser, password: credPass, empleado: { nombre, dni, cargo, telefono, actividad, proyecto, fotoBase64: fotoAltaBase64 } })
       });
       document.getElementById("empNombre").value = ""; document.getElementById("empDni").value = "";
       document.getElementById("empCargo").value = ""; document.getElementById("empTel").value = "";
@@ -987,7 +1162,7 @@
       act.innerHTML = ""; baj.innerHTML = "";
       (appData.empleados || []).forEach(e => {
         if (e.estado === "ACTIVO") {
-          act.innerHTML += `<tr><td>${e.id}</td><td><b>${e.nombre}</b></td><td>${e.dni}</td><td>${e.cargo}</td><td>${e.telefono}</td><td>${e.fechaAlta}</td><td><a href="${e.linkFoto}" target="_blank">🖼️ Ver</a></td><td><button class="btn-red" onclick="darDeBaja(${e.fila}, '${e.nombre}')">Dar de baja</button></td></tr>`;
+          act.innerHTML += `<tr><td>${e.id}</td><td><b>${e.nombre}</b></td><td>${e.dni}</td><td>${e.cargo}</td><td>${e.actividad} / ${e.proyecto}</td><td>${e.fechaAlta}</td><td><a href="${e.linkFoto}" target="_blank">🖼️ Ver</a></td><td><button class="btn-red" onclick="darDeBaja(${e.fila}, '${e.nombre}')">Dar de baja</button></td></tr>`;
         } else {
           baj.innerHTML += `<tr><td>${e.id}</td><td><b>${e.nombre}</b></td><td>${e.dni}</td><td>${e.cargo}</td><td>${e.fechaBaja}</td><td>${e.motivoBaja}</td><td><button class="btn-green" onclick="reactivarEmpleado(${e.fila})">Reactivar</button></td></tr>`;
         }
@@ -1017,22 +1192,20 @@
       document.querySelectorAll("#sec-operacion .subtab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       ["actividades", "proyectos", "clientes"].forEach(k => document.getElementById("subop-" + k).style.display = k === sub ? "block" : "none");
+      document.getElementById("btnAbrirDrawerAct").style.display = sub === "actividades" ? "inline-block" : "none";
     }
 
     function renderOperacion() {
-      document.getElementById("tablaActBody").innerHTML = (appData.config.actividades || []).map((a, i) => `<tr><td><b>${a.nombre}</b></td><td>${a.codigo}</td><td>${a.desc || "-"}</td><td><button class="btn-red" onclick="appData.config.actividades.splice(${i},1);guardarConfiguracion();renderOperacion()">Eliminar</button></td></tr>`).join("");
-      document.getElementById("tablaProyBody").innerHTML = (appData.config.proyectos || []).map((p, i) => `<tr><td><b>${p.nombre}</b></td><td>${p.codigo}</td><td>${p.cliente}</td><td><button class="btn-red" onclick="appData.config.proyectos.splice(${i},1);guardarConfiguracion();renderOperacion()">Eliminar</button></td></tr>`).join("");
+      document.getElementById("tablaActBody").innerHTML = (appData.config.actividades || []).map((a, i) => `
+        <tr>
+          <td><span class="dot-inline" style="background:${a.color || '#795548'}"></span><b>${a.nombre}</b></td>
+          <td>${a.codigo || "-"}</td>
+          <td>${a.grupo || "Todos"}</td>
+          <td style="color:#6b7280; font-style:italic;">${a.desc || "Sin descripción"}</td>
+          <td><button class="btn-red" onclick="appData.config.actividades.splice(${i},1);guardarConfiguracion();renderOperacion();poblarSelectoresEmpleadoAlta()">Eliminar</button></td>
+        </tr>`).join("");
+      document.getElementById("tablaProyBody").innerHTML = (appData.config.proyectos || []).map((p, i) => `<tr><td><b>${p.nombre}</b></td><td>${p.codigo}</td><td>${p.cliente}</td><td><button class="btn-red" onclick="appData.config.proyectos.splice(${i},1);guardarConfiguracion();renderOperacion();poblarSelectoresEmpleadoAlta()">Eliminar</button></td></tr>`).join("");
       document.getElementById("tablaCliBody").innerHTML = (appData.config.clientes || []).map((c, i) => `<tr><td><b>${c.nombre}</b></td><td>${c.contacto}</td><td><button class="btn-red" onclick="appData.config.clientes.splice(${i},1);guardarConfiguracion();renderOperacion()">Eliminar</button></td></tr>`).join("");
-    }
-
-    function agregarActividad() {
-      const nombre = document.getElementById("newActNom").value.trim();
-      const codigo = document.getElementById("newActCod").value.trim();
-      const desc = document.getElementById("newActDesc").value.trim();
-      if (!nombre) return;
-      appData.config.actividades.push({ nombre, codigo, desc });
-      document.getElementById("newActNom").value = ""; document.getElementById("newActCod").value = ""; document.getElementById("newActDesc").value = "";
-      guardarConfiguracion(); renderOperacion();
     }
 
     function agregarProyecto() {
@@ -1042,7 +1215,7 @@
       if (!nombre) return;
       appData.config.proyectos.push({ nombre, codigo, cliente });
       document.getElementById("newProyNom").value = ""; document.getElementById("newProyCod").value = ""; document.getElementById("newProyCli").value = "";
-      guardarConfiguracion(); renderOperacion();
+      guardarConfiguracion(); renderOperacion(); poblarSelectoresEmpleadoAlta();
     }
 
     function agregarCliente() {
@@ -1068,12 +1241,12 @@
       guardarConfiguracion(); renderFestivos(); renderDashboard();
     }
 
-    // --- LOCALIZACIONES Y GEOCERCAS ---
+    // --- LOCALIZACIONES ---
     function usarMiUbicacionSede() {
       navigator.geolocation.getCurrentPosition(pos => {
         document.getElementById("newLocLat").value = pos.coords.latitude.toFixed(6);
         document.getElementById("newLocLng").value = pos.coords.longitude.toFixed(6);
-      }, () => alert("No se pudo obtener el GPS del navegador."));
+      }, () => alert("No se pudo obtener el GPS."));
     }
 
     function renderLocalizaciones() {
